@@ -104,7 +104,7 @@ Write `"{$secret.LEDGER_PASSWORD}"` in `env`, `args` or `value`, then run `apigl
 
 ## Review before the first run
 
-A recipe runs commands on your computer. `apiglass add` lists every one and asks. If the file changes later, apiglass asks again.
+A recipe runs commands on your computer. `apiglass add` lists every one and asks. If the file changes later, add it again with `--replace`, and apiglass asks again.
 
 ## Let an agent write the recipe
 

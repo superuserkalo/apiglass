@@ -36,6 +36,7 @@ Add an API
       --name <name>           Name to use in code. Taken from the source if left out
       --headless              Load the page once without a window instead of browsing by hand
       --include-host <host>   Also keep calls to this host. Can be repeated
+      --replace               Overwrite an API of the same name, with its login and permissions
   inspect <app>               Show the controls in an open desktop window, for writing a recipe
       --values                Include what the controls contain
 
@@ -174,6 +175,7 @@ const commands: Record<string, (argv: string[]) => Promise<unknown>> = {
         name: { type: 'string' },
         headless: { type: 'boolean' },
         yes: { type: 'boolean', short: 'y' },
+        replace: { type: 'boolean' },
         'include-host': { type: 'string', multiple: true },
       },
     });
@@ -200,6 +202,7 @@ const commands: Record<string, (argv: string[]) => Promise<unknown>> = {
       name: values.name,
       headless: values.headless,
       includeHosts: values['include-host'],
+      replace: values.replace,
       done,
       onProgress: (n) => process.stderr.isTTY && process.stderr.write(`\r${plural(n, 'request')} recorded`),
     }).finally(() => rl?.close());

@@ -6,6 +6,7 @@ This project uses [semantic versioning](https://semver.org). Before 1.0, minor v
 
 ## 0.1.1
 
+- Adding an API under a name that is taken no longer deletes the old one with its login. It is refused, unless you add `--replace`
 - Fix `apiglass types`, which printed comments that TypeScript could not read
 - New website, with a real recording that plays from the first request to the answer
 

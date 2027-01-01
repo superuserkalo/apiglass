@@ -37,6 +37,16 @@ apiglass add <url> --name <name>
 
 For public pages that load their data on their own, you can run it yourself with `--headless`.
 
+## Add an operation that was not recorded
+
+Recording a write means doing it for real, so orders and deletes are often missing. Do not perform one just to record it. Write it by hand instead:
+
+1. Find the request in the site's own script.
+2. Edit `~/.apiglass/apis/<name>/openapi.json` directly (or `$APIGLASS_HOME/apis/...`). Copy the shape of a recorded operation. Never export the spec and `add` it again: that is refused, because it would replace the saved login.
+3. If the site sends a token from an earlier answer, use a bind: `"binds": [{ "in": "header", "name": "x-csrf-token", "from": { "operationId": "getSession", "pointer": "/csrfToken" } }]`.
+4. Call it without approval. `write_blocked` means that the spec is valid and nothing was sent.
+5. Tell the user that it has not been tried for real.
+
 ## Add a desktop program
 
 1. If the program has a command line, use `exec`. Look at its `--help` first.

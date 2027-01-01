@@ -18,6 +18,7 @@ import {
   localCodeHash,
   saveSpec,
   saveState,
+  specPath,
 } from './store.ts';
 import { ApiglassError, type Args, type Secrets, type Spec } from './types.ts';
 import { empty, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
@@ -25,6 +26,8 @@ import { empty, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
 export interface AddOptions extends Pick<RecordOptions, 'headless' | 'done' | 'onProgress'> {
   name?: string;
   includeHosts?: string[];
+  /** Overwrite an API of the same name that came from somewhere else. */
+  replace?: boolean;
 }
 
 export interface Added {
@@ -46,10 +49,14 @@ export async function add(source: string, options: AddOptions = {}): Promise<Add
     return store(
       nameFrom(options.name, new URL(source).hostname),
       parseDocument(await response.text(), source),
+      options.replace,
     );
   }
   if (isUrl) {
     const name = nameFrom(options.name, new URL(source).hostname);
+    const existing = (await listApis()).includes(name) ? await loadSpec(name) : undefined;
+    // Say so before somebody spends ten minutes on a recording that cannot be saved.
+    if (existing && !options.replace && !isSameSite(existing, siteSpec(source))) throw alreadyThere(name);
     const recording = await recordTraffic(name, { url: source, ...options });
     const result = compile(recording.exchanges, {
       name,
@@ -60,7 +67,7 @@ export async function add(source: string, options: AddOptions = {}): Promise<Add
     // The browser's own cookie jar is complete. Recorded headers only show names and values.
     const fromBrowser = credentialsFrom(result.spec, recording);
     result.secrets = { ...mergeSecrets(result.secrets, fromBrowser), cookies: fromBrowser.cookies };
-    return store(name, result);
+    return store(name, result, options.replace);
   }
   if (!existsSync(source)) {
     throw new ApiglassError('invalid_args', `${source} does not exist.`, {
@@ -75,10 +82,18 @@ export async function add(source: string, options: AddOptions = {}): Promise<Add
       .filter((u) => /^https?:/.test(u))
       .map((u) => new URL(u).hostname)[0];
     const name = nameFrom(options.name, host ?? basename(source, '.har'));
-    return store(name, compile(exchanges, { name, source: 'har', includeHosts: options.includeHosts }));
+    return store(
+      name,
+      compile(exchanges, { name, source: 'har', includeHosts: options.includeHosts }),
+      options.replace,
+    );
   }
   const imported = parseDocument(text);
-  return store(nameFrom(options.name ?? imported.name, basename(source, extname(source))), imported);
+  return store(
+    nameFrom(options.name ?? imported.name, basename(source, extname(source))),
+    imported,
+    options.replace,
+  );
 }
 
 function nameFrom(given: string | undefined, fallback: string): string {
@@ -92,6 +107,7 @@ function nameFrom(given: string | undefined, fallback: string): string {
 async function store(
   name: string,
   result: { spec: Spec; probes: Record<string, Args>; secrets?: Secrets; stats?: CompileResult['stats'] },
+  replace = false,
 ): Promise<Added> {
   if (!operations(result.spec).length) {
     const skipped = Object.keys(result.stats?.skippedHosts ?? {});
@@ -110,9 +126,11 @@ async function store(
   const existing = (await listApis()).includes(name) ? await loadSpec(name) : undefined;
   if (existing && isSameSite(existing, spec)) {
     ({ spec, names, added } = mergeSpecs(existing, spec));
+  } else if (existing && !replace) {
+    throw alreadyThere(name);
   } else if (existing) {
-    // Same name, different thing. Permissions, logins and samples of the old one do not carry over.
-    // A browser recording was just made in the profile, so that one is kept.
+    // Permissions, logins and samples of the old one say nothing about this one. A browser recording was
+    // just made in the profile, so that is kept.
     await forget(name, { profile: spec['x-apiglass'].source !== 'browser' });
   }
   const secrets = result.secrets ?? empty();
@@ -132,3 +150,12 @@ function isSameSite(a: Spec, b: Spec): boolean {
   const host = (spec: Spec) => spec.servers?.[0] && site(new URL(spec.servers[0].url).hostname);
   return recorded(a) && recorded(b) && host(a) === host(b);
 }
+
+const siteSpec = (url: string) =>
+  ({ servers: [{ url }], 'x-apiglass': { source: 'browser' } }) as unknown as Spec;
+
+/** Replacing deletes a login that only the user can bring back, so it never happens by accident. */
+const alreadyThere = (name: string) =>
+  new ApiglassError('invalid_args', `There is already an API called "${name}", from another source.`, {
+    hint: `To change or add an operation, edit ${specPath(name)}. To keep both, choose another --name. To replace it, with its saved login and permissions, add --replace.`,
+  });

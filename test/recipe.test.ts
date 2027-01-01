@@ -20,7 +20,7 @@ const trust = async (name: string) =>
 
 describe('a program with a command line', () => {
   it('does not run until someone has reviewed it, or after it changes', async () => {
-    await add('examples/ledger/ledger.recipe.yaml');
+    await add('examples/ledger/ledger.recipe.yaml', { replace: true });
     await assert.rejects(call('ledger', 'listInvoices'), kind('untrusted'));
     await trust('ledger');
     await call('ledger', 'listInvoices');
@@ -31,7 +31,7 @@ describe('a program with a command line', () => {
   });
 
   it('turns a printed report and an exported file into rows', async () => {
-    await add('examples/ledger/ledger.recipe.yaml');
+    await add('examples/ledger/ledger.recipe.yaml', { replace: true });
     await trust('ledger');
     const { data } = await call('ledger', 'listInvoices', { status: 'OPEN' });
     assert.deepEqual(data, [
@@ -43,7 +43,7 @@ describe('a program with a command line', () => {
   });
 
   it('passes a saved password to the program and hides it in the answer', async () => {
-    await add('examples/ledger/ledger.recipe.yaml');
+    await add('examples/ledger/ledger.recipe.yaml', { replace: true });
     await trust('ledger');
     await assert.rejects(call('ledger', 'whoAmI'), kind('human_needed'));
     await saveSecrets('ledger', {

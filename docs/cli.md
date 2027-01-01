@@ -20,6 +20,7 @@ Options for `add`:
 - `--name <name>` sets the name used in code.
 - `--headless` loads the page once without a window.
 - `--include-host <host>` also keeps calls to this host. By default only the site's own domain is kept.
+- `--replace` overwrites an API of the same name that came from another source. Its saved login and permissions are deleted.
 - `--yes` approves the commands in a recipe without asking.
 
 Adding the same website again merges the new operations into the existing API.

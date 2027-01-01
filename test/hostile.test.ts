@@ -189,13 +189,15 @@ operations:
     assert.notEqual(localCodeHash(spec), before);
   });
 
-  it('drops permissions when another API takes the name', async () => {
+  it('replaces an API only when told to, and then drops its permissions and login', async () => {
     const file = join(home, 'tool.yaml');
     writeFileSync(file, recipe());
     await add(file);
     await savePolicy('tool', { allow: ['look'], trusted: 'x' });
     await saveSecrets('tool', { ...empty(), values: { local: { KEY: 'left over from before' } } });
-    await add(file);
+    await assert.rejects(add(file), (e: ApiglassError) => /--replace/.test(e.hint!));
+    assert.equal((await loadSecrets('tool')).values.local!.KEY, 'left over from before');
+    await add(file, { replace: true });
     assert.deepEqual(await loadPolicy('tool'), { allow: [] });
     assert.deepEqual((await loadSecrets('tool')).values, {});
   });

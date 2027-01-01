@@ -54,6 +54,27 @@ describe('calling a recorded API', () => {
     assert.equal((data as any).total, 960);
   });
 
+  it('runs an operation that somebody wrote by hand, after approval', async () => {
+    const spec = await loadSpec('shop');
+    spec.paths['/api/v1/orders']!.post = {
+      operationId: 'placeOrder',
+      summary: 'Place an order.',
+      requestBody: { content: { 'application/json': { schema: { type: 'object' } } } },
+      responses: {},
+      'x-apiglass': {
+        transport: 'http',
+        effect: 'write',
+        binds: [
+          { in: 'header', name: 'x-csrf-token', from: { operationId: 'getSession', pointer: '/csrfToken' } },
+        ],
+      },
+    };
+    await saveSpec('shop', spec);
+    const body = { storeId: 4102, items: ['Flatbread'] };
+    await assert.rejects(call('shop', 'placeOrder', { body }), kind('write_blocked'));
+    assert.equal((await call('shop', 'placeOrder', { body }, { approve: () => true })).status, 201);
+  });
+
   it('does not trust a spec that labels a write as a read', async () => {
     const spec = await loadSpec('shop');
     spec.paths['/api/v1/orders']!.post!['x-apiglass'].effect = 'read';

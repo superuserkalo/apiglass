@@ -51,6 +51,8 @@ It is ordinary OpenAPI 3.1, so other tools can read it. Each operation has one e
 
 `transport` is `http` for websites, `exec` for programs with a command line and `ui` for windows. You can edit names and summaries. They survive `heal`.
 
+You can also write an operation by hand, for example one that changes data and that you do not want to perform just to record it. Edit the file that `apiglass add` names, in `~/.apiglass/apis/<name>/openapi.json`. Do not export it, change it and add it again: that would be a new API without your login. Operations you write by hand ask for approval like any other.
+
 ## Running an operation
 
 The command line, the proxy and the gateway all use one function, `call()` in `src/runtime.ts`. It checks the arguments, asks for approval if the operation writes, runs it, hides credentials in the answer, and compares the shape with the recording. No other path leads to a site or a program.

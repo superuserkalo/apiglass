@@ -41,6 +41,7 @@ export function assertName(name: string): string {
 }
 
 const apiDir = (name: string) => join(home(), 'apis', assertName(name));
+export const specPath = (name: string) => join(apiDir(name), 'openapi.json');
 export const profileDir = (name: string) => join(home(), 'profiles', assertName(name));
 
 export async function writePrivate(path: string, data: string | Uint8Array): Promise<void> {
@@ -83,7 +84,7 @@ export async function loadSpec(name: string): Promise<Spec> {
 }
 
 export async function saveSpec(name: string, spec: Spec): Promise<string> {
-  const path = join(apiDir(name), 'openapi.json');
+  const path = specPath(name);
   if (existsSync(path)) await writePrivate(join(apiDir(name), 'openapi.previous.json'), await readFile(path));
   await writePrivate(path, `${JSON.stringify(spec, null, 2)}\n`);
   return path;
