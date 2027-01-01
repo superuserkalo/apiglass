@@ -2,10 +2,11 @@
  * The one place where operations run. The CLI, the proxy and the MCP gateway all call through here,
  * so validation, write approval, credential handling and drift detection cannot be skipped.
  */
+
 import { existsSync } from 'node:fs';
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js';
 import * as browser from './browser.ts';
-import { isReadCall, readPointer, site } from './compile.ts';
+import { readPointer, site } from './compile.ts';
 import { runExec } from './exec.ts';
 import {
   buildRequest,
@@ -16,6 +17,7 @@ import {
   serverOf,
   type Verdict,
 } from './http.ts';
+import { effectOf, inputSchema, type OperationRef, outputSchema } from './operation.ts';
 import { safeDecode, scrub, secretValues } from './redact.ts';
 import { type Change, diff, infer } from './schema.ts';
 import {
@@ -24,11 +26,10 @@ import {
   loadSpec,
   loadState,
   localCodeHash,
-  type OperationRef,
   profileDir,
   saveState,
 } from './store.ts';
-import { ApiglassError, type Args, type Effect, type Schema, type Secrets, type Spec } from './types.ts';
+import { ApiglassError, type Args, type Secrets, type Spec } from './types.ts';
 import { runUi } from './ui.ts';
 import { loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
 
@@ -55,40 +56,7 @@ export interface CallResult {
   drift?: Change[];
 }
 
-/** What the operation may do, worked out from the call itself. A spec cannot label a DELETE as a read. */
-export function effectOf(ref: OperationRef): Effect {
-  const ext = ref.operation['x-apiglass'];
-  if (ext.transport !== 'http') return ext.effect === 'read' ? 'read' : 'write';
-  return isReadCall(ref.method, ext.graphql) ? 'read' : 'write';
-}
-
 export const isAllowed = (allow: string[], id: string) => allow.includes('*') || allow.includes(id);
-
-/** One flat object: path and query parameters by name, plus `body`. */
-export function inputSchema(ref: OperationRef): Schema {
-  const properties: Record<string, Schema> = {};
-  const required: string[] = [];
-  for (const p of ref.operation.parameters ?? []) {
-    properties[p.name] = p.description ? { description: p.description, ...p.schema } : p.schema;
-    if (p.required && p.schema.default === undefined) required.push(p.name);
-  }
-  const body = Object.values(ref.operation.requestBody?.content ?? {})[0];
-  if (body) {
-    properties.body = body.schema;
-    if (
-      ref.operation.requestBody?.required &&
-      !ref.operation['x-apiglass'].binds?.some((b) => b.in === 'body')
-    ) {
-      required.push('body');
-    }
-  }
-  return { type: 'object', properties, required, additionalProperties: false };
-}
-
-export function outputSchema(ref: OperationRef): Schema | undefined {
-  const ok = Object.entries(ref.operation.responses).find(([status]) => /^2|default/.test(status))?.[1];
-  return Object.values(ok?.content ?? {})[0]?.schema;
-}
 
 const ajv = new Ajv2020({
   strict: false,

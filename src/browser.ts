@@ -4,13 +4,15 @@
  *
  * Nothing here hides that the browser is automated, and nothing solves CAPTCHAs. Those need a person.
  */
+
 import { existsSync } from 'node:fs';
 import type { BrowserContext, Page, Response as PageResponse } from 'playwright-core';
 import { site } from './compile.ts';
 import type { HttpRequest, HttpResponse } from './http.ts';
 import { attachCredentials } from './http.ts';
+import { operations } from './operation.ts';
 import { isSecretName } from './redact.ts';
-import { operations, profileDir } from './store.ts';
+import { profileDir } from './store.ts';
 import { ApiglassError, type Cookie, type Exchange, type Secrets, type Spec } from './types.ts';
 import { empty, loadSecrets } from './vault.ts';
 

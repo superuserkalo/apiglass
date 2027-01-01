@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { OperationRef } from './store.ts';
+import type { OperationRef } from './operation.ts';
 import { ApiglassError, type Args, type OutputSpec, type Secrets } from './types.ts';
 
 /** Replace `{name}` with an argument, `{$secret.NAME}` with a saved credential, `{$tmp}` with a scratch folder. */

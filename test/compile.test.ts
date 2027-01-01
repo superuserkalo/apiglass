@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { type Shop, startShop } from '../examples/shop/server.ts';
 import { compile, isIdSegment } from '../src/compile.ts';
-import { operations } from '../src/store.ts';
+import { operations } from '../src/operation.ts';
+
 import { browseShop, exchange, isolate } from './helpers.ts';
 
 isolate();

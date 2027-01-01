@@ -14,8 +14,10 @@ const { Client, InMemoryTransport } = await import('@modelcontextprotocol/client
 const { startShop } = await import('../examples/shop/server.ts');
 const { addShop } = await import('../test/helpers.ts');
 const { createGateway } = await import('../src/mcp.ts');
-const { call, inputSchema, outputSchema } = await import('../src/runtime.ts');
-const { loadSpec, operations } = await import('../src/store.ts');
+const { call } = await import('../src/runtime.ts');
+const { loadSpec } = await import('../src/store.ts');
+
+const { inputSchema, operations, outputSchema } = await import('../src/operation.ts');
 
 const shop = await startShop();
 await addShop(shop);

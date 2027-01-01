@@ -7,12 +7,14 @@
  *
  * Every request needs the token. Writes need `apiglass allow` first, because nobody is there to ask.
  */
+
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { createGateway } from './mcp.ts';
+import { type OperationRef, operations } from './operation.ts';
 import { call } from './runtime.ts';
-import { listApis, loadSpec, type OperationRef, operations } from './store.ts';
+import { listApis, loadSpec } from './store.ts';
 import { ApiglassError, type Args, type ErrorKind, type Spec } from './types.ts';
 
 const STATUS: Partial<Record<ErrorKind, number>> = {

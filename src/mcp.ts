@@ -4,6 +4,7 @@
  *   search   find operations and read their TypeScript signatures
  *   execute  run one script that calls them, and return only what the script returns
  */
+
 import { randomUUID } from 'node:crypto';
 import {
   acceptedContent,
@@ -16,10 +17,11 @@ import {
 } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod';
+import { operations } from './operation.ts';
 import { type CallResult, call, type WriteRequest } from './runtime.ts';
 import { Pause, runScript } from './sandbox.ts';
 import { search } from './search.ts';
-import { listApis, loadPolicy, loadSpec, operations, savePolicy } from './store.ts';
+import { listApis, loadPolicy, loadSpec, savePolicy } from './store.ts';
 import { ApiglassError, type Args } from './types.ts';
 import { signature } from './typescript.ts';
 import { version } from './version.ts';

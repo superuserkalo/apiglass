@@ -6,7 +6,8 @@ import { add } from './add.ts';
 import { credentialsFrom, recordTraffic } from './browser.ts';
 import { check, heal } from './drift.ts';
 import { parseHar } from './har.ts';
-import { call, effectOf, inputSchema, isAllowed, type WriteRequest } from './runtime.ts';
+import { effectOf, inputSchema, type OperationRef, operations } from './operation.ts';
+import { call, isAllowed, type WriteRequest } from './runtime.ts';
 import { runScript } from './sandbox.ts';
 import {
   findOperation,
@@ -16,8 +17,6 @@ import {
   loadSpec,
   loadState,
   localCodeHash,
-  type OperationRef,
-  operations,
   removeApi,
   savePolicy,
 } from './store.ts';

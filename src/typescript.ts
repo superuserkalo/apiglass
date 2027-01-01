@@ -1,6 +1,6 @@
 /** Render operations as TypeScript, which is what models read and write best. */
-import { effectOf, inputSchema, outputSchema } from './runtime.ts';
-import { type OperationRef, operations } from './store.ts';
+
+import { effectOf, inputSchema, type OperationRef, operations, outputSchema } from './operation.ts';
 import type { Schema, Spec } from './types.ts';
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;

@@ -1,4 +1,5 @@
 /** `apiglass add`: work out what the source is, compile it, and store the parts where they belong. */
+
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
@@ -6,17 +7,9 @@ import { credentialsFrom, type RecordOptions, recordTraffic } from './browser.ts
 import { type CompileResult, compile, site } from './compile.ts';
 import { mergeSpecs } from './edit.ts';
 import { parseHar } from './har.ts';
+import { operations } from './operation.ts';
 import { parseDocument } from './recipe.ts';
-import {
-  assertName,
-  listApis,
-  loadSpec,
-  loadState,
-  localCodeHash,
-  operations,
-  saveSpec,
-  saveState,
-} from './store.ts';
+import { assertName, listApis, loadSpec, loadState, localCodeHash, saveSpec, saveState } from './store.ts';
 import { ApiglassError, type Args, type Secrets, type Spec } from './types.ts';
 import { empty, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
 

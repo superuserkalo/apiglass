@@ -1,6 +1,7 @@
 /** Find operations by what they are called, what they take and what they return. */
-import { inputSchema, outputSchema } from './runtime.ts';
-import { listApis, loadSpec, type OperationRef, operations } from './store.ts';
+
+import { inputSchema, type OperationRef, operations, outputSchema } from './operation.ts';
+import { listApis, loadSpec } from './store.ts';
 import type { Schema, Spec } from './types.ts';
 
 export interface Hit {

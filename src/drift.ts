@@ -3,9 +3,10 @@
 import { credentialsFrom, recordTraffic } from './browser.ts';
 import { type CompileResult, compile } from './compile.ts';
 import { insert, remove, tokenSources } from './edit.ts';
-import { call, effectOf, inputSchema, outputSchema } from './runtime.ts';
+import { effectOf, inputSchema, type OperationRef, operations, outputSchema } from './operation.ts';
+import { call } from './runtime.ts';
 import { type Change, diff, similarity } from './schema.ts';
-import { loadSpec, loadState, type OperationRef, operations, saveSpec, saveState } from './store.ts';
+import { loadSpec, loadState, saveSpec, saveState } from './store.ts';
 import { ApiglassError, type Exchange, type Spec } from './types.ts';
 import { loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
 

@@ -28,9 +28,14 @@ function ReadValue($el) {
   return $el.Current.Name
 }
 
+# An exact title wins over a longer one, so "Ledger" does not pick up "Ledger - Notepad" or the console
+# that started the program.
 function FindWindow($app) {
-  foreach ($w in $AE::RootElement.FindAll($Scope::Children, $All)) {
-    if ($w.Current.Name -like "*$($app.title)*") { return $w }
+  $windows = @($AE::RootElement.FindAll($Scope::Children, $All))
+  foreach ($pattern in @($app.title, "$($app.title)*", "*$($app.title)*")) {
+    foreach ($w in $windows) {
+      if ($w.Current.Name -like $pattern -and $w.Current.ClassName -notin 'ConsoleWindowClass', 'CASCADIA_HOSTING_WINDOW_CLASS') { return $w }
+    }
   }
   return $null
 }

@@ -3,8 +3,9 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { type OperationRef, operations } from './operation.ts';
 import type { Change } from './schema.ts';
-import { ApiglassError, type Args, type Method, type Operation, type Spec } from './types.ts';
+import { ApiglassError, type Args, type Spec } from './types.ts';
 
 /**
  * ~/.apiglass/
@@ -106,24 +107,6 @@ export async function removeApi(name: string): Promise<void> {
   await rm(apiDir(name), { recursive: true, force: true });
   await rm(join(home(), 'vault', name), { force: true });
   await rm(profileDir(name), { recursive: true, force: true });
-}
-
-export interface OperationRef {
-  id: string;
-  path: string;
-  method: Method;
-  operation: Operation;
-}
-
-const METHODS = ['get', 'head', 'post', 'put', 'patch', 'delete', 'options'] as const;
-
-export function operations(spec: Spec): OperationRef[] {
-  return Object.entries(spec.paths).flatMap(([path, item]) =>
-    METHODS.flatMap((method) => {
-      const operation = item[method];
-      return operation ? [{ id: operation.operationId, path, method, operation }] : [];
-    }),
-  );
 }
 
 export function findOperation(spec: Spec, api: string, id: string): OperationRef {

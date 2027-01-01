@@ -1,7 +1,7 @@
 /** Turn an operation into an HTTP request, attach credentials, and make sense of what comes back. */
 import { parseBody, parseCookies, readEmbedded, site } from './compile.ts';
+import type { OperationRef } from './operation.ts';
 import { safeDecode } from './redact.ts';
-import type { OperationRef } from './store.ts';
 import { ApiglassError, type Args, type Secrets, type Spec } from './types.ts';
 import { cookiesFor, storeCookies } from './vault.ts';
 

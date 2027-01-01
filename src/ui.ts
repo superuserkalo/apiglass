@@ -4,7 +4,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { fill, run } from './exec.ts';
-import type { OperationRef } from './store.ts';
+import type { OperationRef } from './operation.ts';
 import { ApiglassError, type AppRef, type Args, type Secrets, type Spec, type UiStep } from './types.ts';
 
 const driver = (file: string) => fileURLToPath(new URL(`../drivers/${file}`, import.meta.url));

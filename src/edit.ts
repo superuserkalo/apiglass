@@ -1,6 +1,7 @@
 /** Changes to a spec that keep operation names, and what people wrote, intact. */
+import { type OperationRef, operations } from './operation.ts';
 import { merge } from './schema.ts';
-import { type OperationRef, operations } from './store.ts';
+
 import type { Spec } from './types.ts';
 
 export function remove(spec: Spec, ref: OperationRef) {
