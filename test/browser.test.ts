@@ -37,9 +37,6 @@ describe('with a real browser', { skip }, () => {
     await page.getByLabel('Password').fill('demo');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await page.waitForURL(`${shop.url}/`);
-    // A session cookie does not survive closing the browser. Real sites set an expiry.
-    const [cookie] = await context.cookies();
-    await context.addCookies([{ ...cookie!, expires: Date.now() / 1000 + 3600 }]);
     await context.close();
     await add(`${shop.url}/`, { name: 'shop', headless: true });
   });

@@ -29,7 +29,7 @@ There is no driver for terminal mainframe sessions, and window control does not 
 
 ## What is not recorded
 
-WebSocket and streaming traffic, file uploads, and GraphQL requests that carry several operations at once.
+WebSocket traffic, streamed responses and file uploads. GraphQL requests that carry several operations at once are kept as a single write operation.
 
 ## Are you allowed to?
 

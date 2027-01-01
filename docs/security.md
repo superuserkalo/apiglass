@@ -30,6 +30,10 @@ Every call that can change something needs approval. apiglass works this out fro
 
 A GET request counts as a read. A badly designed site may change something on GET, so look at what you recorded.
 
+## Specs from other people
+
+You can share a spec, so apiglass treats one from a file as input from a stranger. Logins are never sent to another server than the one they belong to, a POST counts as a write even if the file calls it a query, and an OpenAPI file cannot contain local commands.
+
 ## Recipes run code
 
 A desktop recipe can run any program. apiglass shows the commands and asks before the first run, and asks again if they change. Read a recipe from someone else the way you would read a shell script.

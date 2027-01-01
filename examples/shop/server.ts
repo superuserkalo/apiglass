@@ -68,7 +68,7 @@ const menu = (storeId: number, next: boolean) => {
 
 const page = (
   state: ShopState,
-) => `<!doctype html><html lang="en"><title>Demo shop</title><h1>Demo shop</h1><ul id="menu"></ul>
+) => `<!doctype html><html lang="en"><title>Demo shop</title><h1>Demo shop</h1><ul id="menu"></ul><button id="order">Order the first dish</button><p id="done" role="status"></p>
 <script>
 const json = (url, init) => fetch(url, init).then((r) => r.json());
 (async () => {
@@ -82,6 +82,10 @@ const json = (url, init) => fetch(url, init).then((r) => r.json());
     operationName: 'StoreHours', query: 'query StoreHours($id: Int!) { store(id: $id) { id hours { day open close } } }', variables: { id: store } }) });
   window.order = (items) => json('/api/v1/orders', { method: 'POST',
     headers: { 'content-type': 'application/json', 'x-csrf-token': session.csrfToken }, body: JSON.stringify({ storeId: store, items }) });
+  document.querySelector('#order').onclick = async () => {
+    const made = await window.order([menu.items[0].name || menu.items[0].title]);
+    document.querySelector('#done').textContent = 'Order ' + made.id + ' placed';
+  };
   document.title = 'ready';
 })();
 </script></html>`;
@@ -134,7 +138,10 @@ export async function startShop(port = 0): Promise<Shop> {
     if (url.pathname === '/login' && req.method === 'POST') {
       const id = randomBytes(18).toString('hex');
       state.sessions.set(id, { csrf: randomBytes(18).toString('hex') });
-      return send(302, '', { location: '/', 'set-cookie': `sid=${id}; Path=/; HttpOnly; SameSite=Lax` });
+      return send(302, '', {
+        location: '/',
+        'set-cookie': `sid=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
+      });
     }
     if (url.pathname === '/login') return send(200, LOGIN);
     if (url.pathname === '/') return session ? send(200, page(state)) : send(302, '', { location: '/login' });

@@ -68,4 +68,4 @@ git clone https://github.com/superuserkalo/apiglass && cd apiglass && npm instal
 node examples/shop/server.ts
 ```
 
-In a second terminal, run `apiglass add http://127.0.0.1:4848 --name shop`. Any name and password will do.
+In a second terminal, run `apiglass add http://127.0.0.1:4848 --name shop`. Any name and password will do. Press the order button once, so that the recording also contains a write.
