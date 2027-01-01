@@ -181,7 +181,7 @@ try {
       elseif ($step.keys) { SendKeysTo $w $step.keys }
       elseif ($step.wait) { $t = if ($step.timeoutMs) { $step.timeoutMs } else { 10000 }; Need $w $step.wait $t | Out-Null }
       elseif ($step.read) { $outputs[$step.as] = [string](ReadValue (Need $w $step.read)) }
-      elseif ($step.readTable) { $outputs[$step.as] = @(ReadTable (Need $w $step.readTable)) }
+      elseif ($step.readTable) { $outputs[$step.as] = ReadTable (Need $w $step.readTable) }
       Start-Sleep -Milliseconds 30
     }
     $reply = @{ ok = $true; outputs = $outputs }
