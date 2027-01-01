@@ -72,6 +72,14 @@ export async function listApis(): Promise<string[]> {
   }
 }
 
+/**
+ * The name as it is stored. macOS and Windows see "Shop" and "shop" as one folder, so to us they are one
+ * API too. Otherwise a second spelling would inherit the permissions of the first.
+ */
+export async function storedName(name: string): Promise<string> {
+  return (await listApis()).find((known) => known.toLowerCase() === name.toLowerCase()) ?? name;
+}
+
 export async function loadSpec(name: string): Promise<Spec> {
   const spec = await readJson<Spec>(join(apiDir(name), 'openapi.json'));
   if (spec) return spec;

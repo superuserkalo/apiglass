@@ -197,6 +197,11 @@ operations:
     await saveSecrets('tool', { ...empty(), values: { local: { KEY: 'left over from before' } } });
     await assert.rejects(add(file), (e: ApiglassError) => /--replace/.test(e.hint!));
     assert.equal((await loadSecrets('tool')).values.local!.KEY, 'left over from before');
+    await assert.rejects(
+      add(file, { name: 'Tool' }),
+      (e: ApiglassError) => /--replace/.test(e.hint!),
+      'other spelling',
+    );
     await add(file, { replace: true });
     assert.deepEqual(await loadPolicy('tool'), { allow: [] });
     assert.deepEqual((await loadSecrets('tool')).values, {});

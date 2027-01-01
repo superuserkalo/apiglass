@@ -19,6 +19,7 @@ import {
   saveSpec,
   saveState,
   specPath,
+  storedName,
 } from './store.ts';
 import { ApiglassError, type Args, type Secrets, type Spec } from './types.ts';
 import { empty, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
@@ -53,7 +54,7 @@ export async function add(source: string, options: AddOptions = {}): Promise<Add
     );
   }
   if (isUrl) {
-    const name = nameFrom(options.name, new URL(source).hostname);
+    const name = await storedName(nameFrom(options.name, new URL(source).hostname));
     const existing = (await listApis()).includes(name) ? await loadSpec(name) : undefined;
     // Say so before somebody spends ten minutes on a recording that cannot be saved.
     if (existing && !options.replace && !isSameSite(existing, siteSpec(source))) throw alreadyThere(name);
@@ -105,10 +106,11 @@ function nameFrom(given: string | undefined, fallback: string): string {
 }
 
 async function store(
-  name: string,
+  wanted: string,
   result: { spec: Spec; probes: Record<string, Args>; secrets?: Secrets; stats?: CompileResult['stats'] },
   replace = false,
 ): Promise<Added> {
+  const name = await storedName(wanted);
   if (!operations(result.spec).length) {
     const skipped = Object.keys(result.stats?.skippedHosts ?? {});
     throw new ApiglassError('unavailable', 'No API calls were found in this recording.', {
