@@ -209,6 +209,8 @@ paths: { /x: { post: { operationId: x, responses: {}, x-apiglass: { transport: h
     assert.ok(parseDocument(doc('samples: 1')).spec);
     assert.throws(() => parseDocument(doc('path: "@evil.example"')), kind('invalid_args'));
     assert.throws(() => parseDocument(doc('surprise: 1')), kind('invalid_args'));
+    const local = doc('samples: 1').replace('transport: http', 'transport: exec, exec: { command: sh }');
+    assert.throws(() => parseDocument(local), /Share the recipe file instead/);
   });
 
   it('shows every argument when it asks', () => {

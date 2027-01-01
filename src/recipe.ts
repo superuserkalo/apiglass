@@ -62,7 +62,11 @@ const operation = z
 
 /** `x-apiglass` in a document from somewhere else. Anything unexpected is refused, not ignored. */
 const extension = z.strictObject({
-  transport: z.enum(['http', 'exec', 'ui']),
+  // Commands and window steps are shared as recipes, which are shown in full before they run.
+  transport: z.literal(
+    'http',
+    'an imported document may only describe a website. Share the recipe file instead',
+  ),
   effect: z.enum(['read', 'write']),
   seenOn: z.url({ protocol: /^https?$/ }).optional(),
   samples: z.number().optional(),
@@ -92,8 +96,6 @@ const extension = z.strictObject({
   extract: z
     .union([z.strictObject({ scriptId: z.string() }), z.strictObject({ ldJson: z.literal(true) })])
     .optional(),
-  exec: operation.shape.exec,
-  ui: operation.shape.ui,
 });
 
 const appRef = z.strictObject({
@@ -264,7 +266,6 @@ function fromOpenApi(doc: any, origin?: string): Imported {
     const filled = String(s.url).replace(/\{(\w+)\}/g, (_, v) => s.variables?.[v]?.default ?? v);
     return { url: origin ? new URL(filled, origin).href : filled };
   });
-  const app = appRef.optional().parse(doc['x-apiglass']?.app);
   const spec: Spec = {
     ...doc,
     info: {
@@ -279,7 +280,6 @@ function fromOpenApi(doc: any, origin?: string): Imported {
       version: 1,
       source: 'openapi',
       capturedAt: new Date().toISOString(),
-      ...(app && { app }),
     },
   };
   return { spec, probes: {} };

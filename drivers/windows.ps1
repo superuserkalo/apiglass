@@ -2,11 +2,20 @@
 # Uses UI Automation, which ships with Windows and also covers old Win32, WinForms and VB6 controls.
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, UIAutomationClientsideProviders, System.Windows.Forms
-# Without these adapters every classic Win32, WinForms and VB6 control is an anonymous pane. Windows loads
-# them by itself only for programs with a managed entry point, which PowerShell does not have.
-[System.Windows.Automation.ClientSettings]::RegisterClientSideProviders(
-  [UIAutomationClientsideProviders.UIAutomationClientSideProviders]::ClientSideProviderDescriptionTable)
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
+
+# Classic Win32, WinForms and VB6 controls need adapters, or each one is an anonymous pane. .NET loads
+# them by looking at which assembly called it, and crashes on a caller without one. PowerShell code is
+# such a caller, so the first call is made from a compiled class.
+Add-Type -ReferencedAssemblies UIAutomationClient, UIAutomationTypes -TypeDefinition @'
+public static class ApiglassAdapters {
+  public static void Load() {
+    System.Windows.Automation.ClientSettings.RegisterClientSideProviders(
+      new System.Windows.Automation.ClientSideProviderDescription[0]);
+  }
+}
+'@
+[ApiglassAdapters]::Load()
 
 $AE = [System.Windows.Automation.AutomationElement]
 $Scope = [System.Windows.Automation.TreeScope]

@@ -158,7 +158,7 @@ export default async function Home() {
 
         <section className="grid band">
           <div className="intro">
-            <h2>Your agent reads the answer, not the payload</h2>
+            <h2>Agents read answers, not payloads</h2>
             <p>
               Private APIs send everything a page might need. An agent with apiglass gets two tools, writes
               one short script, and sees only what the script returns.
@@ -195,7 +195,7 @@ export default async function Home() {
         <section className="field">
           <div className="grid band">
             <div className="intro">
-              <h2>Finding the endpoints is the easy part</h2>
+              <h2>Finding the API is the easy part</h2>
               <p>
                 Keeping them working is the rest of the job.{' '}
                 <Link href="/docs/production">Read how each case is handled</Link>.
@@ -249,7 +249,7 @@ export default async function Home() {
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls has to be reachable by keyboard */}
           <section className="main table" aria-label="Who can see what" tabIndex={0}>
-            <table>
+            <table className="who">
               <thead>
                 <tr>
                   <td />
@@ -261,27 +261,27 @@ export default async function Home() {
               <tbody>
                 <tr>
                   <th scope="row">Your agent</th>
-                  <td>Never</td>
-                  <td>Only what the script returns</td>
-                  <td>Asks you first</td>
+                  <td data-label="Your login">Never</td>
+                  <td data-label="Full answers">Only what the script returns</td>
+                  <td data-label="Changing data">Asks you first</td>
                 </tr>
                 <tr>
                   <th scope="row">The script it writes</th>
-                  <td>Never</td>
-                  <td>Yes, with tokens hidden</td>
-                  <td>Stops until you answer</td>
+                  <td data-label="Your login">Never</td>
+                  <td data-label="Full answers">Yes, with tokens hidden</td>
+                  <td data-label="Changing data">Stops until you answer</td>
                 </tr>
                 <tr>
                   <th scope="row">apiglass on your computer</th>
-                  <td>Yes, encrypted on disk</td>
-                  <td>Yes</td>
-                  <td>After you approve</td>
+                  <td data-label="Your login">Yes, encrypted on disk</td>
+                  <td data-label="Full answers">Yes</td>
+                  <td data-label="Changing data">After you approve</td>
                 </tr>
                 <tr>
                   <th scope="row">The spec you can share</th>
-                  <td>Never</td>
-                  <td>Names and types only</td>
-                  <td>Cannot allow itself</td>
+                  <td data-label="Your login">Never</td>
+                  <td data-label="Full answers">Names and types only</td>
+                  <td data-label="Changing data">Cannot allow itself</td>
                 </tr>
               </tbody>
             </table>
@@ -323,7 +323,7 @@ export default async function Home() {
           <div className="grid band close">
             <h2>Record one site and see</h2>
             <div className="install">
-              <pre className="code" aria-label="Install commands">
+              <pre className="code">
                 <code>{INSTALL}</code>
               </pre>
               <Copy text={INSTALL} label="Copy the commands" />

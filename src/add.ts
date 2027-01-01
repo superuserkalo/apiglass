@@ -112,7 +112,8 @@ async function store(
     ({ spec, names, added } = mergeSpecs(existing, spec));
   } else if (existing) {
     // Same name, different thing. Permissions, logins and samples of the old one do not carry over.
-    await forget(name);
+    // A browser recording was just made in the profile, so that one is kept.
+    await forget(name, { profile: spec['x-apiglass'].source !== 'browser' });
   }
   const secrets = result.secrets ?? empty();
   const path = await saveSpec(name, spec);
