@@ -1,0 +1,29 @@
+name: Something does not work
+description: A command fails, or gives the wrong answer
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove logins, tokens and personal data first. Never attach a `.har` file, because it contains your live session.
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you run, and what happened?
+      description: Include the command and the full output.
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `apiglass doctor`
+      render: text
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Output of `apiglass --version`
+    validations: { required: true }

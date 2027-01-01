@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write # Lets npm record which commit and workflow built the package.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the package
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run check
+        env:
+          APIGLASS_REQUIRE_BROWSER: 1
+      - run: npm pack && cp apiglass-*.tgz apiglass.tgz
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '$0 == "## " v {on=1; next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" apiglass.tgz --title "$GITHUB_REF_NAME" --notes-file notes.md
+      # Set the repository variable PUBLISH_TO_NPM to "true" after adding this workflow as a trusted
+      # publisher for the package on npmjs.com. No token is stored here.
+      - name: Publish to npm
+        if: vars.PUBLISH_TO_NPM == 'true'
+        run: npm publish --access public

@@ -1,0 +1,16 @@
+# Changelog
+
+This project uses [semantic versioning](https://semver.org). Before 1.0, minor versions may break things.
+
+## Unreleased
+
+## 0.1.0
+
+First release.
+
+- Compile websites, HAR files, desktop recipes and OpenAPI documents into one spec format
+- Code Mode gateway over MCP, a JSON command line and a local proxy
+- Encrypted credential vault with its key in the system keychain
+- Approval for writes, and review for recipes that run local commands
+- Session renewal, browser fallback, drift checks and repair
+- Window control on macOS and Windows

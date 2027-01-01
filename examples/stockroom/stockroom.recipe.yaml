@@ -1,0 +1,47 @@
+# An old Windows program with a form, a results grid and no API. From the repository root:
+#   apiglass add examples/stockroom/stockroom.recipe.yaml
+#   apiglass call stockroom findParts --name bolt
+apiglass: 1
+name: stockroom
+title: Stockroom
+app:
+  windows:
+    title: Stockroom
+    exe: powershell.exe
+    args:
+      [-NoProfile, -ExecutionPolicy, Bypass, -WindowStyle, Hidden, -File, examples/stockroom/stockroom.ps1]
+operations:
+  findParts:
+    summary: Search the parts list by name and return the matching rows with stock levels.
+    effect: read
+    params:
+      name: { type: string }
+    ui:
+      steps:
+        - launch: true
+        - set: { id: txtName }
+          value: "{name}"
+        - click: { id: btnFind }
+        - read: { id: lblStatus }
+          as: status
+        - readTable: { id: lstParts }
+          as: rows
+    probe: { name: bolt }
+
+  getVersion:
+    summary: Read the version from the About box.
+    effect: read
+    ui:
+      steps:
+        - launch: true
+        - menu: [Help, About Stockroom]
+        - read: { id: lblVersion }
+          as: version
+        - click: { id: btnOk }
+
+  quit:
+    summary: Close the program.
+    effect: write
+    ui:
+      steps:
+        - click: { id: btnQuit }

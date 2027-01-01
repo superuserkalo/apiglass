@@ -1,0 +1,51 @@
+# A program with a command line but no API. Try it from the repository root:
+#   apiglass add examples/ledger/ledger.recipe.yaml
+#   apiglass call ledger listInvoices --status OPEN
+apiglass: 1
+name: ledger
+title: Ledger back office
+operations:
+  listInvoices:
+    summary: List invoices, optionally only those with one status.
+    effect: read
+    params:
+      status: { type: string, enum: [OPEN, PAID], optional: true }
+    exec:
+      command: node
+      args: [examples/ledger/ledger.mjs, report, --status, "{status}"]
+      output:
+        skip: 2
+        fixed:
+          invoice: [0, 10]
+          customer: [10, 30]
+          date: [30, 42]
+          amount: [42, 51]
+          status: [53, 60]
+    returns:
+      type: array
+      items:
+        type: object
+        required: [invoice, customer, date, amount, status]
+        properties:
+          invoice: { type: string }
+          customer: { type: string }
+          date: { type: string }
+          amount: { type: string }
+          status: { type: string }
+
+  exportInvoices:
+    summary: Export every invoice through the program's own CSV export.
+    effect: read
+    exec:
+      command: node
+      args: [examples/ledger/ledger.mjs, export, --out, "{$tmp}/invoices.csv"]
+      output: { file: "{$tmp}/invoices.csv", as: csv }
+
+  whoAmI:
+    summary: Sign in with the saved password and show the account.
+    effect: read
+    exec:
+      command: node
+      args: [examples/ledger/ledger.mjs, whoami]
+      env: { LEDGER_PASSWORD: "{$secret.LEDGER_PASSWORD}" }
+      output: json

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+# Captures hold live sessions. Never commit one.
+*.har
+.apiglass/
+*.tgz
+
+# Launch drafts are for the maintainer, not the repository.
+launch/
+.taste-skill/

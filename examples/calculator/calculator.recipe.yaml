@@ -1,0 +1,31 @@
+# A program with nothing but a window. macOS only, and Calculator is already installed:
+#   apiglass add examples/calculator/calculator.recipe.yaml
+#   apiglass call calculator multiplySevenByEight
+# Find the controls of any other program with: apiglass inspect "<app>"
+apiglass: 1
+name: calculator
+title: macOS Calculator
+app:
+  mac: Calculator
+operations:
+  multiplySevenByEight:
+    summary: Press 7 x 8 = and read the display.
+    effect: read
+    ui:
+      steps:
+        - launch: true
+        - wait: { id: Seven }
+        # Once clears the entry, twice clears the whole calculation.
+        - keys: escape
+        - keys: escape
+        - click: { id: Seven }
+        - click: { id: Multiply }
+        - click: { id: Eight }
+        - click: { id: Equals }
+        - read: { id: StandardInputView }
+          as: result
+    returns:
+      type: object
+      required: [result]
+      properties:
+        result: { type: string }

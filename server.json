@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.superuserkalo/apiglass",
+  "title": "apiglass",
+  "description": "Use websites and desktop software as typed APIs, without giving the agent your logins.",
+  "repository": { "url": "https://github.com/superuserkalo/apiglass", "source": "github" },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "apiglass",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "mcp" }]
+    }
+  ]
+}
