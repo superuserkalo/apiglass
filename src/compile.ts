@@ -4,6 +4,7 @@
  *   filter -> group by path shape -> infer schemas -> move credentials to the vault
  *          -> trace where tokens and ids came from -> emit
  */
+import { getDomain } from 'tldts';
 import { isSecretName, isSecretValue, safeDecode } from './redact.ts';
 import { infer, merge, similarity } from './schema.ts';
 import type {
@@ -40,20 +41,11 @@ const TRACKER_PATH =
 const DROP_HEADERS =
   /^(host|connection|content-length|accept-encoding|accept-language|cookie|pragma|cache-control|dnt|te|priority|upgrade-insecure-requests|if-.*|sec-.*|proxy-.*|traceparent|tracestate|sentry-trace|baggage|x-request-id|x-correlation-id|content-type|range)$/i;
 
-const TWO_PART_TLD = /\.(co|com|org|net|gov|ac|edu)\.[a-z]{2}$/i;
-/** Hosts where every customer has a subdomain. Neighbours there are strangers. */
-const SHARED_HOST =
-  /\.(github\.io|gitlab\.io|vercel\.app|netlify\.app|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|herokuapp\.com|onrender\.com|fly\.dev|azurewebsites\.net|cloudfront\.net|amazonaws\.com|myshopify\.com|blogspot\.com)$/i;
-
-/** The registrable domain: what has to match before two hosts may share anything. */
-export function site(host: string): string {
-  if (SHARED_HOST.test(host)) return host;
-  if (/^[\d.]+$/.test(host) || host.includes(':') || !host.includes('.')) return host;
-  return host
-    .split('.')
-    .slice(TWO_PART_TLD.test(host) ? -3 : -2)
-    .join('.');
-}
+/**
+ * The registrable domain: what has to match before two hosts may share anything. Uses the Public Suffix
+ * List with its private part, so neighbours on github.io or vercel.app count as strangers.
+ */
+export const site = (host: string): string => getDomain(host, { allowPrivateDomains: true }) ?? host;
 
 export interface CompileOptions {
   name: string;

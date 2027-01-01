@@ -1,8 +1,9 @@
 /** Notice when a site or a program has changed, and repair the spec when the new version can be found. */
 
-import { credentialsFrom, recordTraffic } from './browser.ts';
+import { credentialsFrom, pageFor, recordTraffic } from './browser.ts';
 import { type CompileResult, compile } from './compile.ts';
 import { insert, remove, tokenSources } from './edit.ts';
+import { serverOf } from './http.ts';
 import { effectOf, inputSchema, type OperationRef, operations, outputSchema } from './operation.ts';
 import { call } from './runtime.ts';
 import { type Change, diff, similarity } from './schema.ts';
@@ -179,7 +180,9 @@ async function observe(
   const compileOptions = { name: api, ...(start && { start }) };
   if (exchanges) return compile(exchanges, compileOptions);
   const pages = new Set(
-    broken.map((ref) => ref.operation['x-apiglass'].seenOn ?? start).filter((p): p is string => !!p),
+    broken
+      .filter((ref) => ref.operation['x-apiglass'].seenOn ?? start)
+      .map((ref) => pageFor(spec, new URL(serverOf(spec, ref)).origin, ref.operation['x-apiglass'].seenOn)),
   );
   if (!pages.size) {
     throw new ApiglassError('unavailable', `${api} does not record which page it came from.`, {

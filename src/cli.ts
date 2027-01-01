@@ -3,11 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { add } from './add.ts';
-import { credentialsFrom, recordTraffic } from './browser.ts';
+import { credentialsFrom, pageFor, recordTraffic } from './browser.ts';
 import { check, heal } from './drift.ts';
 import { parseHar } from './har.ts';
 import { effectOf, inputSchema, type OperationRef, operations } from './operation.ts';
-import { describeLocal } from './review.ts';
+import { describeLocal, visible } from './review.ts';
 import { call, isAllowed, type WriteRequest } from './runtime.ts';
 import { runScript } from './sandbox.ts';
 import {
@@ -162,7 +162,7 @@ async function trust(api: string, yes: boolean) {
 
 const approve = async (request: WriteRequest) =>
   confirm(
-    `${request.api}.${request.operationId} can change something.\n${JSON.stringify(request.args, null, 2)}\nRun it?`,
+    `${request.api}.${request.operationId} can change something.\n${visible(request.args, 2)}\nRun it?`,
   );
 
 const commands: Record<string, (argv: string[]) => Promise<unknown>> = {
@@ -406,9 +406,10 @@ const commands: Record<string, (argv: string[]) => Promise<unknown>> = {
   async login([api]) {
     if (!api) throw usage('Say which API to sign in to.');
     const spec = await loadSpec(api);
-    const url = spec['x-apiglass'].start ?? spec.servers?.[0]?.url;
-    if (!url)
+    const server = spec.servers?.[0]?.url;
+    if (!server)
       throw new ApiglassError('unavailable', `${api} is not a website, so there is nothing to sign in to.`);
+    const url = pageFor(spec, new URL(server).origin);
     note('Sign in, open a page that shows your data, then close the window.');
     const recording = await recordTraffic(api, { url });
     const fresh = credentialsFrom(spec, recording);

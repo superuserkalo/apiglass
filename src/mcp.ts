@@ -18,6 +18,7 @@ import {
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod';
 import { operations } from './operation.ts';
+import { visible } from './review.ts';
 import { type CallResult, call, type WriteRequest } from './runtime.ts';
 import { Pause, runScript } from './sandbox.ts';
 import { search } from './search.ts';
@@ -71,11 +72,17 @@ function canAsk(server: McpServer, ctx: ServerContext): boolean {
 
 /** Every key and every value is shown. Only the middle of a very long text is left out, and that is said. */
 export function describeArgs(args: Args): string {
-  const text = (_: string, value: unknown) =>
-    typeof value === 'string' && value.length > 400
-      ? `${value.slice(0, 200)} [... ${value.length - 400} characters not shown ...] ${value.slice(-200)}`
-      : value;
-  return JSON.stringify(args, text, 2);
+  const short = (value: unknown): unknown => {
+    if (typeof value === 'string' && value.length > 400) {
+      return `${value.slice(0, 200)} [... ${value.length - 400} characters not shown ...] ${value.slice(-200)}`;
+    }
+    if (Array.isArray(value)) return value.map(short);
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, short(child)]));
+    }
+    return value;
+  };
+  return visible(short(args), 2);
 }
 
 export async function createGateway(): Promise<McpServer> {

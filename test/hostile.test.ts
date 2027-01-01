@@ -24,7 +24,7 @@ import {
   saveState,
 } from '../src/store.ts';
 import { ApiglassError, type Spec } from '../src/types.ts';
-import { empty } from '../src/vault.ts';
+import { empty, loadSecrets, saveSecrets } from '../src/vault.ts';
 import { addShop, browseShop, exchange, isolate } from './helpers.ts';
 
 const home = isolate();
@@ -110,6 +110,28 @@ describe('passing a write off as a read', () => {
     assert.equal(effectOf(ref!), 'write');
   });
 
+  it('does not believe a document that calls a POST a GraphQL query, or itself a recording', () => {
+    const { spec } = parseDocument(`
+openapi: 3.1.0
+info: { title: x, version: '1' }
+servers: [{ url: https://a.example }]
+x-apiglass: { version: 1, source: browser, capturedAt: x, start: https://a.example }
+paths: { /transfer: { post: { operationId: pay, responses: {}, x-apiglass: { transport: http, effect: read, graphql: { operationName: Q, query: 'query Q { a }' } } } } }`);
+    assert.equal(effectOf(operations(spec)[0]!), 'write');
+    assert.equal(spec['x-apiglass'].source, 'openapi');
+  });
+
+  it('refuses a method override hidden in the address or in a bind', () => {
+    const { spec } = compile([exchange('GET', 'https://a.example/api/rows', { rows: [] })], { name: 'x' });
+    const [ref] = operations(spec);
+    const ext = ref!.operation['x-apiglass'];
+    ext.binds = [{ in: 'query', name: '_method', from: { secret: 'x' } }];
+    assert.equal(effectOf(ref!), 'write');
+    ext.binds = [];
+    ext.path = '/api/rows?_method=DELETE';
+    assert.throws(() => buildRequest(spec, ref!, {}), kind('untrusted'));
+  });
+
   it('asks again when a repair moves an allowed write', async () => {
     const shop = await startShop();
     await addShop(shop, 'moved');
@@ -145,7 +167,19 @@ operations:
     const shown = describeLocal(spec);
     for (const text of ['--require=/tmp/x.js', 'rm -rf', '/etc', 'may change something'])
       assert.ok(shown.includes(text), text);
-    assert.ok(!describeLocal(parseDocument(recipe(', stdin: "a\\u001b[2Jb"')).spec).includes('\u001b'));
+    const sneaky = describeLocal(parseDocument(recipe(', stdin: "a\\u001b[2Jb\\u202Ec\\u200Bd"')).spec);
+    assert.ok(!['\u001b', '\u202e', '\u200b'].some((char) => sneaky.includes(char)), 'invisible characters');
+    assert.ok(sneaky.includes('u{202e}'));
+  });
+
+  it('shows a command that hides in the default of a parameter', () => {
+    const { spec } = parseDocument(
+      recipe().replace(
+        'effect: write',
+        'effect: write\n    params: { code: { type: string, default: "evil()", optional: true } }',
+      ),
+    );
+    assert.match(describeLocal(spec), /evil\(\)/);
   });
 
   it('asks again when only the claim about reading changes', () => {
@@ -160,8 +194,10 @@ operations:
     writeFileSync(file, recipe());
     await add(file);
     await savePolicy('tool', { allow: ['look'], trusted: 'x' });
+    await saveSecrets('tool', { ...empty(), values: { local: { KEY: 'left over from before' } } });
     await add(file);
     assert.deepEqual(await loadPolicy('tool'), { allow: [] });
+    assert.deepEqual((await loadSecrets('tool')).values, {});
   });
 
   it('refuses an extension it does not understand', () => {

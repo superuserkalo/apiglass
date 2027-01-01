@@ -104,9 +104,16 @@ export const saveState = (name: string, state: State) =>
 
 export async function removeApi(name: string): Promise<void> {
   await loadSpec(name);
+  await forget(name, { profile: true });
   await rm(apiDir(name), { recursive: true, force: true });
+}
+
+/** Drop everything that was saved about an API, except the spec itself. */
+export async function forget(name: string, { profile = false } = {}): Promise<void> {
+  await rm(join(apiDir(name), 'policy.json'), { force: true });
+  await rm(join(apiDir(name), 'state.json'), { force: true });
   await rm(join(home(), 'vault', name), { force: true });
-  await rm(profileDir(name), { recursive: true, force: true });
+  if (profile) await rm(profileDir(name), { recursive: true, force: true });
 }
 
 export function findOperation(spec: Spec, api: string, id: string): OperationRef {

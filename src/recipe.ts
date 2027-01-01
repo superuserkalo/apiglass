@@ -96,19 +96,19 @@ const extension = z.strictObject({
   ui: operation.shape.ui,
 });
 
+const appRef = z.strictObject({
+  mac: z.string().optional(),
+  windows: z
+    .strictObject({ title: z.string(), exe: z.string().optional(), args: z.array(z.string()).optional() })
+    .optional(),
+});
+
 const recipe = z.strictObject({
   apiglass: z.literal(1),
   name: z.string(),
   title: z.string().optional(),
   description: z.string().optional(),
-  app: z
-    .strictObject({
-      mac: z.string().optional(),
-      windows: z
-        .strictObject({ title: z.string(), exe: z.string().optional(), args: z.array(z.string()).optional() })
-        .optional(),
-    })
-    .optional(),
+  app: appRef.optional(),
   operations: z.record(z.string().regex(/^[a-zA-Z]\w*$/, 'must be a plain identifier'), operation),
 });
 
@@ -251,7 +251,7 @@ function fromOpenApi(doc: any, origin?: string): Imported {
           ...(parameters.length ? { parameters } : { parameters: undefined }),
           ...(raw.requestBody && { requestBody: deref(raw.requestBody) }),
           responses: Object.fromEntries(Object.entries(raw.responses ?? {}).map(([k, v]) => [k, deref(v)])),
-          'x-apiglass': own ?? {
+          'x-apiglass': (own && { ...own, imported: true }) ?? {
             transport: 'http',
             effect: isReadCall(method) ? 'read' : 'write',
             ...(binds.length && { binds }),
@@ -264,6 +264,7 @@ function fromOpenApi(doc: any, origin?: string): Imported {
     const filled = String(s.url).replace(/\{(\w+)\}/g, (_, v) => s.variables?.[v]?.default ?? v);
     return { url: origin ? new URL(filled, origin).href : filled };
   });
+  const app = appRef.optional().parse(doc['x-apiglass']?.app);
   const spec: Spec = {
     ...doc,
     info: {
@@ -273,10 +274,12 @@ function fromOpenApi(doc: any, origin?: string): Imported {
     },
     servers,
     paths,
-    'x-apiglass': doc['x-apiglass'] ?? {
+    // Where a spec came from is decided here, not by what the document says about itself.
+    'x-apiglass': {
       version: 1,
       source: 'openapi',
       capturedAt: new Date().toISOString(),
+      ...(app && { app }),
     },
   };
   return { spec, probes: {} };

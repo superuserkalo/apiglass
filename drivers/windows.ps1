@@ -2,7 +2,11 @@
 # Uses UI Automation, which ships with Windows and also covers old Win32, WinForms and VB6 controls.
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, UIAutomationClientsideProviders, System.Windows.Forms
+# Without these adapters every classic Win32, WinForms and VB6 control is an anonymous pane. Windows loads
+# them by itself only for programs with a managed entry point, which PowerShell does not have.
+[System.Windows.Automation.ClientSettings]::RegisterClientSideProviders(
+  [UIAutomationClientsideProviders.UIAutomationClientSideProviders]::ClientSideProviderDescriptionTable)
 
 $AE = [System.Windows.Automation.AutomationElement]
 $Scope = [System.Windows.Automation.TreeScope]

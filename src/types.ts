@@ -106,6 +106,8 @@ export interface OperationExtension {
   headers?: Record<string, string>;
   binds?: Bind[];
   sources?: Record<string, ValueSource>;
+  /** Set by the importer on operations from somebody else's document. Their claims are not believed. */
+  imported?: true;
   graphql?: { operationName: string; query?: string; extensions?: unknown };
   /** Data embedded in a server-rendered page. */
   extract?: { scriptId: string } | { ldJson: true };

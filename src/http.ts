@@ -55,6 +55,10 @@ export function buildRequest(
   if (!url || url.origin !== new URL(server).origin || url.username) {
     throw new ApiglassError('untrusted', `The path of ${ref.id} leads to another server.`);
   }
+  // Parameters belong in the spec, where they are checked and shown. Not in the address.
+  if (url.search || url.hash || /[?#]/.test(server + path)) {
+    throw new ApiglassError('untrusted', `The address of ${ref.id} contains a query.`);
+  }
   const credentials: Record<string, string> = {};
   const headers: Record<string, string> = { accept: 'application/json, */*;q=0.5', ...ext.headers };
 

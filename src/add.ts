@@ -11,11 +11,11 @@ import { operations } from './operation.ts';
 import { parseDocument } from './recipe.ts';
 import {
   assertName,
+  forget,
   listApis,
   loadSpec,
   loadState,
   localCodeHash,
-  savePolicy,
   saveSpec,
   saveState,
 } from './store.ts';
@@ -111,8 +111,8 @@ async function store(
   if (existing && isSameSite(existing, spec)) {
     ({ spec, names, added } = mergeSpecs(existing, spec));
   } else if (existing) {
-    // Same name, different thing. What you allowed for the old one says nothing about this one.
-    await savePolicy(name, { allow: [] });
+    // Same name, different thing. Permissions, logins and samples of the old one do not carry over.
+    await forget(name);
   }
   const secrets = result.secrets ?? empty();
   const path = await saveSpec(name, spec);
