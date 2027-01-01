@@ -7,6 +7,7 @@ This project uses [semantic versioning](https://semver.org). Before 1.0, minor v
 ## 0.1.1
 
 - Fix `apiglass types`, which printed comments that TypeScript could not read
+- New website, with a real recording that plays from the first request to the answer
 
 ## 0.1.0
 

@@ -1,0 +1,1 @@
+[{"agency":"Department of Health and Human Services","obligatedBillions":3179},{"agency":"Department of the Treasury","obligatedBillions":2114},{"agency":"Social Security Administration","obligatedBillions":1822},{"agency":"Department of Defense","obligatedBillions":1722},{"agency":"Department of Veterans Affairs","obligatedBillions":452}]

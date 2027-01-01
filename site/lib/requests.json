@@ -1,0 +1,192 @@
+[
+  {
+    "kind": "The page itself",
+    "bytes": 2918
+  },
+  {
+    "kind": "Script",
+    "bytes": 30230
+  },
+  {
+    "kind": "Script",
+    "bytes": 496351
+  },
+  {
+    "kind": "Script",
+    "bytes": 418997
+  },
+  {
+    "kind": "Script",
+    "bytes": 993
+  },
+  {
+    "kind": "Script",
+    "bytes": 27038
+  },
+  {
+    "kind": "Data",
+    "bytes": 0
+  },
+  {
+    "kind": "Script",
+    "bytes": 567548
+  },
+  {
+    "kind": "Data",
+    "bytes": 0
+  },
+  {
+    "kind": "Script",
+    "bytes": 7247
+  },
+  {
+    "kind": "Tracker",
+    "bytes": 0
+  },
+  {
+    "kind": "Image",
+    "bytes": 42
+  },
+  {
+    "kind": "Script",
+    "bytes": 1252831
+  },
+  {
+    "kind": "Stylesheet",
+    "bytes": 878138
+  },
+  {
+    "kind": "Script",
+    "bytes": 570879
+  },
+  {
+    "kind": "Script",
+    "bytes": 25629
+  },
+  {
+    "kind": "Script",
+    "bytes": 21108
+  },
+  {
+    "kind": "Stylesheet",
+    "bytes": 519230
+  },
+  {
+    "kind": "Image",
+    "bytes": 13017
+  },
+  {
+    "kind": "Font",
+    "bytes": 23684
+  },
+  {
+    "kind": "Image",
+    "bytes": 720
+  },
+  {
+    "kind": "Script",
+    "bytes": 105042
+  },
+  {
+    "kind": "Image",
+    "bytes": 800
+  },
+  {
+    "kind": "Image",
+    "bytes": 395
+  },
+  {
+    "kind": "Image",
+    "bytes": 1659
+  },
+  {
+    "kind": "Image",
+    "bytes": 545
+  },
+  {
+    "kind": "Font",
+    "bytes": 17472
+  },
+  {
+    "kind": "Script",
+    "bytes": 56043
+  },
+  {
+    "kind": "Font",
+    "bytes": 23608
+  },
+  {
+    "kind": "Data",
+    "bytes": 41495
+  },
+  {
+    "kind": "Font",
+    "bytes": 86196
+  },
+  {
+    "kind": "Data",
+    "bytes": 53067,
+    "operation": "getReferencesToptierAgencies",
+    "path": "/api/v2/references/toptier_agencies"
+  },
+  {
+    "kind": "Data",
+    "bytes": 43274,
+    "operation": "getReferencesSubmissionPeriods",
+    "path": "/api/v2/references/submission_periods"
+  },
+  {
+    "kind": "Data",
+    "bytes": 114407,
+    "operation": "getReferencesGlossary",
+    "path": "/api/v2/references/glossary"
+  },
+  {
+    "kind": "Data",
+    "bytes": 0
+  },
+  {
+    "kind": "Data",
+    "bytes": 4458,
+    "operation": "getAgencyByAgencyId",
+    "path": "/api/v2/agency/{agencyId}"
+  },
+  {
+    "kind": "Image",
+    "bytes": 23351
+  },
+  {
+    "kind": "Font",
+    "bytes": 23368
+  },
+  {
+    "kind": "Data",
+    "bytes": 156,
+    "operation": "getAgencyAwards",
+    "path": "/api/v2/agency/{agencyId}/awards"
+  },
+  {
+    "kind": "Data",
+    "bytes": 0,
+    "operation": "getAgencyBudgetaryResources",
+    "path": "/api/v2/agency/{agencyId}/budgetary_resources"
+  },
+  {
+    "kind": "Data",
+    "bytes": 36495,
+    "operation": "getAgencySubAgency",
+    "path": "/api/v2/agency/{agencyId}/sub_agency"
+  },
+  {
+    "kind": "Data",
+    "bytes": 1968,
+    "operation": "getAgencySubComponents",
+    "path": "/api/v2/agency/{agencyId}/sub_components"
+  },
+  {
+    "kind": "Data",
+    "bytes": 116,
+    "operation": "getAwardsNewCount",
+    "path": "/api/v2/agency/{agencyId}/awards/new/count"
+  }
+]

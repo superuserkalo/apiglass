@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!site/.next", "!site/out", "!dist", "!**/*.css", "!drivers"]
+    "includes": ["**", "!site/.next*", "!site/out", "!dist", "!**/*.css", "!drivers"]
   },
   "formatter": {
     "indentStyle": "space",

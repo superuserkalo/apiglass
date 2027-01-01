@@ -51,8 +51,8 @@ export function Compiler() {
   return (
     <div className="compiler">
       <section className="requests" aria-labelledby={`${id}-in`}>
-        <h2 id={`${id}-in`}>What the site's own page requests</h2>
-        <p>Leave requests out, or edit an answer. The types follow.</p>
+        <h3 id={`${id}-in`}>What the site's own page requests</h3>
+        <p>Leave requests out, or edit an answer.</p>
         <ul>
           {SAMPLES.map((e, i) => (
             <li key={e.url} data-open={open === i}>
@@ -94,7 +94,7 @@ export function Compiler() {
         </ul>
       </section>
       <section className="types" aria-labelledby={`${id}-out`}>
-        <h2 id={`${id}-out`}>What your agent can call</h2>
+        <h3 id={`${id}-out`}>What your agent can call</h3>
         <p role="status">{valid ? shown.status : 'That is not valid JSON yet. Showing the last result.'}</p>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls has to be reachable by keyboard */}
         <pre tabIndex={0}>

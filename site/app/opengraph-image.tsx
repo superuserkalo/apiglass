@@ -14,7 +14,7 @@ export default function Image() {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: 72,
-        background: '#14213d',
+        background: '#0b0d0e',
         color: '#ffffff',
       }}
     >
@@ -22,7 +22,7 @@ export default function Image() {
       <div style={{ display: 'flex', fontSize: 104, lineHeight: 1.02, letterSpacing: -4, maxWidth: 1000 }}>
         An API for software without one
       </div>
-      <div style={{ display: 'flex', fontSize: 32, color: '#c9d2e6' }}>
+      <div style={{ display: 'flex', fontSize: 32, color: '#ff6b35' }}>
         Websites and old desktop programs, as typed operations for your agents
       </div>
     </div>,

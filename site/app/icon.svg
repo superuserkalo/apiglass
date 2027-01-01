@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>apiglass</title><rect width="64" height="64" rx="12" fill="#14213d"/><path d="M14 20h12v8h-4v8h4v8H14zM50 20H38v8h4v8h-4v8h12z" fill="#fff"/><rect x="28" y="28" width="8" height="8" fill="#ff9226"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>apiglass</title><path d="M0 0h64v64H0z" fill="#0b0d0e"/><path d="M12 12h18v18H12zM34 12h18v18H34zM12 34h18v18H12z" fill="#5a6367"/><path d="M34 34h18v18H34z" fill="#ff6b35"/></svg>

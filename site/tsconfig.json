@@ -24,6 +24,16 @@
       "tldts": ["./node_modules/tldts"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".next-glass/types/**/*.ts",
+    ".next-glass/dev/types/**/*.ts",
+    ".next-data/types/**/*.ts",
+    ".next-data/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next-*"]
 }

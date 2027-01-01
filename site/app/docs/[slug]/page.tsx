@@ -35,7 +35,7 @@ export default async function DocPage({ params }: Props) {
   return (
     <>
       <Header />
-      <div className="grid docs">
+      <div className="w docs">
         <nav className="side" aria-label="Documentation pages">
           <ul>{links}</ul>
         </nav>
