@@ -323,7 +323,8 @@ export default async function Home() {
           <div className="grid band close">
             <h2>Record one site and see</h2>
             <div className="install">
-              <pre className="code">
+              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so it has to be reachable by keyboard */}
+              <pre className="code" tabIndex={0}>
                 <code>{INSTALL}</code>
               </pre>
               <Copy text={INSTALL} label="Copy the commands" />

@@ -48,6 +48,7 @@ const rewrite = (href: string) => {
 
 export async function render(body: string) {
   const headings: { id: string; text: string }[] = [];
+  let tables = 0;
   const marked = new Marked({
     async: true,
     async walkTokens(token) {
@@ -76,7 +77,7 @@ export async function render(body: string) {
             )
             .join('');
         const rows = token.rows.map((row) => `<tr>${cells(row, 'td')}</tr>`).join('');
-        return `<div class="table" role="region" aria-label="Table" tabindex="0"><table><thead><tr>${cells(token.header, 'th')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        return `<div class="table" role="region" aria-label="Table ${++tables}: ${headings.at(-1)?.text ?? 'overview'}" tabindex="0"><table><thead><tr>${cells(token.header, 'th')}</tr></thead><tbody>${rows}</tbody></table></div>`;
       },
     },
   });

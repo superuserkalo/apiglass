@@ -9,6 +9,8 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.For
 # such a caller, so the first call is made from a compiled class.
 Add-Type -ReferencedAssemblies UIAutomationClient, UIAutomationTypes -TypeDefinition @'
 public static class ApiglassAdapters {
+  // Inlined, this method would disappear from the call stack, and with it the assembly being looked for.
+  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
   public static void Load() {
     System.Windows.Automation.ClientSettings.RegisterClientSideProviders(
       new System.Windows.Automation.ClientSideProviderDescription[0]);
