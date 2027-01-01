@@ -106,6 +106,17 @@ describe('calling a recorded API', () => {
     }
   });
 
+  it('is tested against a shop that survives nonsense', async () => {
+    const headers = {
+      cookie: `sid=${[...shop.state.sessions.keys()].at(-1)}`,
+      'content-type': 'application/json',
+    };
+    for (const body of ['{}', 'not json']) {
+      assert.equal((await fetch(`${shop.url}/graphql`, { method: 'POST', headers, body })).status, 400);
+    }
+    assert.equal((await fetch(shop.url, { redirect: 'manual' })).status, 302);
+  });
+
   it('explains bad arguments', async () => {
     await assert.rejects(
       call('shop', 'getStoresMenu', {}),

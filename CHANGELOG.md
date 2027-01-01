@@ -5,6 +5,7 @@ This project uses [semantic versioning](https://semver.org). Before 1.0, minor v
 ## Unreleased
 
 - Treat names that differ only in capitalisation as the same API
+- Keep the demo shop running when it gets a request it does not understand
 
 ## 0.1.1
 

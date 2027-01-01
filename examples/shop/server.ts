@@ -7,7 +7,7 @@
  * shows, GraphQL next to REST, and a redeploy that moves an endpoint (POST /_demo/redeploy).
  */
 import { randomBytes } from 'node:crypto';
-import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 export interface Shop {
   server: Server;
@@ -112,7 +112,7 @@ export async function startShop(port = 0): Promise<Shop> {
     placedAt: '2026-11-02T12:30:00Z',
   });
 
-  const server = createServer(async (req, res) => {
+  const answer = async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -190,6 +190,13 @@ export async function startShop(port = 0): Promise<Shop> {
       });
     }
     return send(404, { error: 'not found' });
+  };
+  // Agents try things. A request the shop does not understand gets an answer, and the shop stays open.
+  const server = createServer((req, res) => {
+    answer(req, res).catch(() => {
+      if (!res.headersSent) res.writeHead(400, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ error: 'bad request' }));
+    });
   });
   await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
   const address = server.address();
