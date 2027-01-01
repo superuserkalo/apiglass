@@ -9,6 +9,8 @@ export interface HttpRequest {
   method: string;
   url: URL;
   headers: Record<string, string>;
+  /** Credentials fetched for this call. They stay on the origin they were fetched for. */
+  bound?: Record<string, string>;
   body?: string;
 }
 
@@ -47,7 +49,13 @@ export function buildRequest(
     }
     return encodeURIComponent(value);
   });
-  const url = new URL(serverOf(spec, ref) + path);
+  const server = serverOf(spec, ref);
+  // "https://shop.example" + "@evil.example/x" is a valid URL for somebody else's server.
+  const url = path.startsWith('/') ? new URL(server + path) : undefined;
+  if (!url || url.origin !== new URL(server).origin || url.username) {
+    throw new ApiglassError('untrusted', `The path of ${ref.id} leads to another server.`);
+  }
+  const credentials: Record<string, string> = {};
   const headers: Record<string, string> = { accept: 'application/json, */*;q=0.5', ...ext.headers };
 
   for (const parameter of ref.operation.parameters ?? []) {
@@ -62,13 +70,13 @@ export function buildRequest(
   const type = Object.keys(ref.operation.requestBody?.content ?? {})[0] ?? 'application/json';
   let body: unknown = args.body;
   for (const { in: where, name, value } of bound) {
-    if (where === 'header') headers[name.toLowerCase()] = value;
+    if (where === 'header') credentials[name.toLowerCase()] = value;
     else if (where === 'query') url.searchParams.set(name, value);
     else body = setPointer(body ?? {}, name, value);
   }
   if (ext.graphql) body = { ...ext.graphql, variables: body ?? {} };
 
-  const request: HttpRequest = { method: ref.method.toUpperCase(), url, headers };
+  const request: HttpRequest = { method: ref.method.toUpperCase(), url, headers, bound: credentials };
   if (body !== undefined && !['GET', 'HEAD'].includes(request.method)) {
     headers['content-type'] = type;
     if (/x-www-form-urlencoded/.test(type)) {
@@ -82,16 +90,24 @@ export function buildRequest(
   return request;
 }
 
+const INHERITED = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Pointers come from the spec, and a spec can come from a stranger. Only own properties are followed. */
 function setPointer(body: unknown, pointer: string, value: string): unknown {
-  const out = structuredClone(body) as any;
   const parts = pointer
     .split('/')
     .slice(1)
     .map((p) => p.replace(/~1/g, '/').replace(/~0/g, '~'));
-  const last = parts.pop()!;
-  if ([...parts, last].includes('__proto__')) return out;
+  const last = parts.pop();
+  if (last === undefined || [...parts, last].some((part) => INHERITED.has(part))) {
+    throw new ApiglassError('untrusted', `"${pointer}" is not a valid place for a credential.`);
+  }
+  const out = structuredClone(body) as any;
   let target = out;
-  for (const part of parts) target = target[part] ??= {};
+  for (const part of parts) {
+    if (!Object.hasOwn(target, part) || typeof target[part] !== 'object' || !target[part]) target[part] = {};
+    target = target[part];
+  }
   target[last] = value;
   return out;
 }
@@ -101,7 +117,7 @@ function setPointer(body: unknown, pointer: string, value: string): unknown {
  * server therefore sends that server nothing.
  */
 export function attachCredentials(request: HttpRequest, secrets: Secrets): Record<string, string> {
-  const headers = { ...request.headers };
+  const headers = { ...request.headers, ...request.bound };
   for (const [name, value] of Object.entries(secrets.headers[request.url.origin] ?? {}))
     headers[name] ??= value;
   const cookies = cookiesFor(secrets.cookies, request.url);
@@ -140,7 +156,9 @@ export async function send(request: HttpRequest, secrets: Secrets, signal: Abort
       await response.body?.cancel();
       const next = new URL(location, current.url);
       const result = { status: response.status, url: next.href, headers: response.headers, text: '' };
-      const leavesSite = site(next.hostname) !== site(request.url.hostname);
+      const leavesSite =
+        site(next.hostname) !== site(request.url.hostname) ||
+        (current.url.protocol === 'https:' && next.protocol !== 'https:');
       if (
         hop >= 5 ||
         leavesSite ||
@@ -149,7 +167,13 @@ export async function send(request: HttpRequest, secrets: Secrets, signal: Abort
       ) {
         return { response: result, cookiesChanged };
       }
-      current = { method: current.method, url: next, headers: request.headers };
+      const sameOrigin = next.origin === request.url.origin;
+      current = {
+        method: current.method,
+        url: next,
+        headers: request.headers,
+        ...(sameOrigin && { bound: request.bound }),
+      };
       continue;
     }
     return {

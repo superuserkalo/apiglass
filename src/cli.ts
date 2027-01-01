@@ -7,6 +7,7 @@ import { credentialsFrom, recordTraffic } from './browser.ts';
 import { check, heal } from './drift.ts';
 import { parseHar } from './har.ts';
 import { effectOf, inputSchema, type OperationRef, operations } from './operation.ts';
+import { describeLocal } from './review.ts';
 import { call, isAllowed, type WriteRequest } from './runtime.ts';
 import { runScript } from './sandbox.ts';
 import {
@@ -20,7 +21,7 @@ import {
   removeApi,
   savePolicy,
 } from './store.ts';
-import { ApiglassError, type Args, type ErrorKind, type Spec, type UiStep } from './types.ts';
+import { ApiglassError, type Args, type ErrorKind, type Spec } from './types.ts';
 import { declarations } from './typescript.ts';
 import { inspectApp, type UiNode } from './ui.ts';
 import { keyLocation, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
@@ -143,23 +144,6 @@ function operationRows(spec: Spec, allow: string[]) {
     where(ref),
     effectOf(ref) === 'read' ? '' : isAllowed(allow, ref.id) ? 'write, allowed' : 'write, asks first',
   ]);
-}
-
-/** Everything a recipe would do on this computer, in words. */
-function describeLocal(spec: Spec): string {
-  const step = (s: UiStep) =>
-    Object.entries(s)
-      .map(([k, v]) => `${k} ${typeof v === 'string' ? v : JSON.stringify(v)}`)
-      .join(' ');
-  return operations(spec)
-    .filter((ref) => ref.operation['x-apiglass'].transport !== 'http')
-    .map((ref) => {
-      const { exec, ui } = ref.operation['x-apiglass'];
-      if (exec) return `  ${ref.id}\n    runs: ${[exec.command, ...(exec.args ?? [])].join(' ')}`;
-      const app = spec['x-apiglass'].app;
-      return `  ${ref.id}\n    in ${app?.mac ?? app?.windows?.exe ?? app?.windows?.title}:\n${(ui?.steps ?? []).map((s) => `      ${step(s)}`).join('\n')}`;
-    })
-    .join('\n');
 }
 
 async function trust(api: string, yes: boolean) {

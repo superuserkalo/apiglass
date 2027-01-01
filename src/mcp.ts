@@ -69,10 +69,14 @@ function canAsk(server: McpServer, ctx: ServerContext): boolean {
   return !!(declared ?? server.server.getClientCapabilities())?.elicitation;
 }
 
-const shorten = (value: unknown) => {
-  const json = JSON.stringify(value, null, 2) ?? '';
-  return json.length > 800 ? `${json.slice(0, 800)}\n... (${json.length} characters in total)` : json;
-};
+/** Every key and every value is shown. Only the middle of a very long text is left out, and that is said. */
+export function describeArgs(args: Args): string {
+  const text = (_: string, value: unknown) =>
+    typeof value === 'string' && value.length > 400
+      ? `${value.slice(0, 200)} [... ${value.length - 400} characters not shown ...] ${value.slice(-200)}`
+      : value;
+  return JSON.stringify(args, text, 2);
+}
 
 export async function createGateway(): Promise<McpServer> {
   const apis = await Promise.all(
@@ -223,7 +227,7 @@ export async function createGateway(): Promise<McpServer> {
         return inputRequired({
           inputRequests: {
             approval: inputRequired.elicit({
-              message: `Allow ${request.api}.${request.operationId}?\n${request.summary}\n\n${shorten(request.args)}`,
+              message: `Allow ${request.api}.${request.operationId}?\n${request.summary}\n\n${describeArgs(request.args)}`,
               requestedSchema: z.object({
                 always: z.boolean().optional().meta({ title: 'Always allow this operation', default: false }),
               }),

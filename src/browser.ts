@@ -209,6 +209,15 @@ export function credentialsFrom(spec: Spec, recording: Recording): Secrets {
   return secrets;
 }
 
+/** A page on the same site as the API. Whatever else a spec names is not opened with this login. */
+export function pageFor(spec: Spec, origin: string, seenOn?: string): string {
+  const wanted = site(new URL(origin).hostname);
+  const candidates = [seenOn, spec['x-apiglass'].start].filter(
+    (url): url is string => !!url && /^https?:/.test(url),
+  );
+  return candidates.find((url) => site(new URL(url).hostname) === wanted) ?? origin;
+}
+
 const asksForPassword = (page: Page) =>
   page
     .locator('input[type=password]:visible')
@@ -223,8 +232,9 @@ const asksForPassword = (page: Page) =>
  * come back to the tab. Returns nothing if the site wants a person to sign in.
  */
 export async function renew(api: string, spec: Spec, seenOn?: string): Promise<Secrets | undefined> {
-  const url = seenOn ?? spec['x-apiglass'].start;
-  if (!url || !existsSync(profileDir(api))) return undefined;
+  const [origin] = origins(spec);
+  if (!origin || !existsSync(profileDir(api))) return undefined;
+  const url = pageFor(spec, origin, seenOn);
   const context = await open(api, true);
   const recorder = record(context);
   try {
@@ -252,7 +262,13 @@ export async function fetchInPage(
   const context = await open(api, true);
   try {
     const page = context.pages()[0] ?? (await context.newPage());
-    await visit(page, seenOn ?? spec['x-apiglass'].start ?? request.url.origin);
+    await visit(page, pageFor(spec, request.url.origin, seenOn));
+    const landed = new URL(page.url());
+    if (site(landed.hostname) !== site(request.url.hostname)) {
+      throw new ApiglassError('auth_expired', `${request.url.host} sent the browser to ${landed.host}.`, {
+        hint: `Ask the user to run: apiglass login ${api}`,
+      });
+    }
     const headers = Object.fromEntries(
       Object.entries(attachCredentials(request, await loadSecrets(api))).filter(
         ([name]) => !PAGE_FORBIDS.test(name),
@@ -272,6 +288,7 @@ export async function fetchInPage(
     );
     return { ...result, headers: new Headers(result.headers as [string, string][]) };
   } catch (error) {
+    if (error instanceof ApiglassError) throw error;
     throw new ApiglassError(
       'network',
       `The browser could not make the request: ${(error as Error).message.split('\n')[0]}`,

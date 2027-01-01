@@ -6,7 +6,7 @@ import { insert, remove, tokenSources } from './edit.ts';
 import { effectOf, inputSchema, type OperationRef, operations, outputSchema } from './operation.ts';
 import { call } from './runtime.ts';
 import { type Change, diff, similarity } from './schema.ts';
-import { loadSpec, loadState, saveSpec, saveState } from './store.ts';
+import { loadPolicy, loadSpec, loadState, savePolicy, saveSpec, saveState } from './store.ts';
 import { ApiglassError, type Exchange, type Spec } from './types.ts';
 import { loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
 
@@ -125,6 +125,8 @@ export async function heal(api: string, options: HealOptions = {}): Promise<Heal
     }
   }
   await saveSecrets(api, mergeSecrets(await loadSecrets(api), fresh.secrets));
+  const movedWrites = [...claimed.values()].filter((ref) => effectOf(ref) === 'write').map((ref) => ref.id);
+  await withdraw(api, next, movedWrites);
   await saveSpec(api, next);
   await saveState(api, {
     ...state,
@@ -156,6 +158,15 @@ export async function heal(api: string, options: HealOptions = {}): Promise<Heal
   }
   if (reverted) await saveSpec(api, final);
   return rows;
+}
+
+/** You allowed a particular endpoint. If the repair points somewhere else, you are asked again. */
+async function withdraw(api: string, spec: Spec, ids: string[]) {
+  const policy = await loadPolicy(api);
+  if (!ids.length || !policy.allow.length) return;
+  const writes = operations(spec).filter((ref) => effectOf(ref) === 'write');
+  const granted = policy.allow.includes('*') ? writes.map((ref) => ref.id) : policy.allow;
+  await savePolicy(api, { ...policy, allow: granted.filter((id) => !ids.includes(id)) });
 }
 
 async function observe(

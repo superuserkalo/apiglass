@@ -9,7 +9,16 @@ import { mergeSpecs } from './edit.ts';
 import { parseHar } from './har.ts';
 import { operations } from './operation.ts';
 import { parseDocument } from './recipe.ts';
-import { assertName, listApis, loadSpec, loadState, localCodeHash, saveSpec, saveState } from './store.ts';
+import {
+  assertName,
+  listApis,
+  loadSpec,
+  loadState,
+  localCodeHash,
+  savePolicy,
+  saveSpec,
+  saveState,
+} from './store.ts';
 import { ApiglassError, type Args, type Secrets, type Spec } from './types.ts';
 import { empty, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
 
@@ -98,11 +107,12 @@ async function store(
   let { spec } = result;
   let added = operations(spec).length;
   let names = new Map<string, string>();
-  const recorded = ['browser', 'har'].includes(spec['x-apiglass'].source);
-  if (recorded && (await listApis()).includes(name)) {
-    const old = await loadSpec(name);
-    if (['browser', 'har'].includes(old['x-apiglass'].source))
-      ({ spec, names, added } = mergeSpecs(old, spec));
+  const existing = (await listApis()).includes(name) ? await loadSpec(name) : undefined;
+  if (existing && isSameSite(existing, spec)) {
+    ({ spec, names, added } = mergeSpecs(existing, spec));
+  } else if (existing) {
+    // Same name, different thing. What you allowed for the old one says nothing about this one.
+    await savePolicy(name, { allow: [] });
   }
   const secrets = result.secrets ?? empty();
   const path = await saveSpec(name, spec);
@@ -113,4 +123,11 @@ async function store(
   );
   await saveState(name, { ...state, probes: { ...state.probes, ...probes } });
   return { name, spec, path, added, secrets, stats: result.stats, localCode: !!localCodeHash(spec) };
+}
+
+/** Two recordings of one site belong together. Anything else replaces what was there. */
+function isSameSite(a: Spec, b: Spec): boolean {
+  const recorded = (spec: Spec) => ['browser', 'har'].includes(spec['x-apiglass'].source);
+  const host = (spec: Spec) => spec.servers?.[0] && site(new URL(spec.servers[0].url).hostname);
+  return recorded(a) && recorded(b) && host(a) === host(b);
 }

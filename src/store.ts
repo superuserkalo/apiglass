@@ -123,7 +123,7 @@ export function findOperation(spec: Spec, api: string, id: string): OperationRef
 export function localCodeHash(spec: Spec): string | undefined {
   const local = operations(spec)
     .filter((ref) => ref.operation['x-apiglass'].transport !== 'http')
-    .map((ref) => [ref.id, ref.operation['x-apiglass'].exec, ref.operation['x-apiglass'].ui]);
+    .map((ref) => [ref.id, ref.method, ref.operation.parameters, ref.operation['x-apiglass']]);
   if (!local.length) return undefined;
   return createHash('sha256')
     .update(JSON.stringify([spec['x-apiglass'].app, local]))

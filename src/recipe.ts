@@ -60,6 +60,42 @@ const operation = z
   })
   .refine((o) => !!o.exec !== !!o.ui, 'needs either exec or ui');
 
+/** `x-apiglass` in a document from somewhere else. Anything unexpected is refused, not ignored. */
+const extension = z.strictObject({
+  transport: z.enum(['http', 'exec', 'ui']),
+  effect: z.enum(['read', 'write']),
+  seenOn: z.url({ protocol: /^https?$/ }).optional(),
+  samples: z.number().optional(),
+  path: z.string().startsWith('/').optional(),
+  headers: z.record(z.string(), z.string()).optional(),
+  binds: z
+    .array(
+      z.strictObject({
+        in: z.enum(['header', 'query', 'body']),
+        name: z.string(),
+        from: z.union([
+          z.strictObject({ operationId: z.string(), pointer: z.string().startsWith('/') }),
+          z.strictObject({ cookie: z.string(), decode: z.boolean().optional() }),
+          z.strictObject({ secret: z.string() }),
+        ]),
+      }),
+    )
+    .optional(),
+  sources: z.record(z.string(), z.strictObject({ operationId: z.string(), pointer: z.string() })).optional(),
+  graphql: z
+    .strictObject({
+      operationName: z.string(),
+      query: z.string().optional(),
+      extensions: z.unknown().optional(),
+    })
+    .optional(),
+  extract: z
+    .union([z.strictObject({ scriptId: z.string() }), z.strictObject({ ldJson: z.literal(true) })])
+    .optional(),
+  exec: operation.shape.exec,
+  ui: operation.shape.ui,
+});
+
 const recipe = z.strictObject({
   apiglass: z.literal(1),
   name: z.string(),
@@ -199,7 +235,14 @@ function fromOpenApi(doc: any, origin?: string): Imported {
         )
         .map((p) => ({ ...p, schema: p.schema ?? { type: 'string' } }));
       const binds = queryKeys.map((k) => ({ in: 'query' as const, name: k.name, from: { secret: k.name } }));
-      const own = raw['x-apiglass'];
+      const checked = raw['x-apiglass'] === undefined ? undefined : extension.safeParse(raw['x-apiglass']);
+      if (checked && !checked.success) {
+        throw new ApiglassError(
+          'invalid_args',
+          `x-apiglass of ${id} is not valid.\n${z.prettifyError(checked.error)}`,
+        );
+      }
+      const own = checked?.data;
       paths[path] = {
         ...paths[path],
         [method]: {

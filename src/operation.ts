@@ -24,6 +24,10 @@ export function operations(spec: Spec): OperationRef[] {
 export function effectOf(ref: OperationRef): Effect {
   const ext = ref.operation['x-apiglass'];
   if (ext.transport !== 'http') return ext.effect === 'read' ? 'read' : 'write';
+  // Some servers let a header or a parameter turn a GET into a DELETE.
+  const names = [...Object.keys(ext.headers ?? {}), ...(ref.operation.parameters ?? []).map((p) => p.name)];
+  if (names.some((name) => /^(x-http-method(-override)?|x-method-override|_method)$/i.test(name)))
+    return 'write';
   return isReadCall(ref.method, ext.graphql) ? 'read' : 'write';
 }
 

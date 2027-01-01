@@ -41,7 +41,13 @@ const DROP_HEADERS =
   /^(host|connection|content-length|accept-encoding|accept-language|cookie|pragma|cache-control|dnt|te|priority|upgrade-insecure-requests|if-.*|sec-.*|proxy-.*|traceparent|tracestate|sentry-trace|baggage|x-request-id|x-correlation-id|content-type|range)$/i;
 
 const TWO_PART_TLD = /\.(co|com|org|net|gov|ac|edu)\.[a-z]{2}$/i;
+/** Hosts where every customer has a subdomain. Neighbours there are strangers. */
+const SHARED_HOST =
+  /\.(github\.io|gitlab\.io|vercel\.app|netlify\.app|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|herokuapp\.com|onrender\.com|fly\.dev|azurewebsites\.net|cloudfront\.net|amazonaws\.com|myshopify\.com|blogspot\.com)$/i;
+
+/** The registrable domain: what has to match before two hosts may share anything. */
 export function site(host: string): string {
+  if (SHARED_HOST.test(host)) return host;
   if (/^[\d.]+$/.test(host) || host.includes(':') || !host.includes('.')) return host;
   return host
     .split('.')
@@ -570,7 +576,7 @@ export function compile(exchanges: Exchange[], options: CompileOptions): Compile
         version: 1,
         source: options.source ?? 'har',
         capturedAt: options.capturedAt ?? new Date().toISOString(),
-        ...(options.start && { start: options.start }),
+        ...(options.start && { start: withoutQuery(options.start) }),
       },
     },
     secrets,
@@ -579,14 +585,21 @@ export function compile(exchanges: Exchange[], options: CompileOptions): Compile
   };
 }
 
-/** GET, HEAD and GraphQL queries. Everything else may change something, so it waits for approval. */
+/** GraphQL without comments and strings, read left to right so that neither can hide inside the other. */
+const graphqlCode = (query: string) =>
+  query.replace(/"""(?:\\"""|[\s\S])*?"""|"(?:[^"\\\n]|\\.)*"|#[^\n\r]*/g, ' ');
+
+/**
+ * GET, HEAD and GraphQL queries. Everything else may change something, so it waits for approval.
+ * When in doubt the answer is no: a field that happens to be called "mutation" only costs a question.
+ */
 export function isReadCall(method: string, graphql?: OperationExtension['graphql']): boolean {
-  if (graphql)
-    return (
-      !!graphql.query && !/\b(mutation|subscription)\b/.test(graphql.query.replace(/"(?:[^"\\]|\\.)*"/g, ''))
-    );
-  return /^(get|head|options)$/i.test(method);
+  if (/^(get|head|options)$/i.test(method)) return !graphql || isQuery(graphql.query);
+  return /^post$/i.test(method) && !!graphql && isQuery(graphql.query);
 }
+const isQuery = (query?: string) =>
+  !!query && !/\b(mutation|subscription)\b/i.test(graphqlCode(query)) && !/["]/.test(graphqlCode(query));
+
 const isReadGroup = (g: Group) => isReadCall(g.calls[0]!.exchange.method, g.calls[0]!.graphql);
 
 const withoutQuery = (url: string) => {
