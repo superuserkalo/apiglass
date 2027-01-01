@@ -99,6 +99,7 @@ Run `apiglass inspect "<app>"` to see the controls of an open program. [Desktop 
 - [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) uses a coding agent to write a client in your language. Choose it if you want code to keep and change.
 - [Unbrowse](https://github.com/unbrowse-ai/unbrowse) learns routes as your agent browses, and can share them.
 - [CLI-Anything](https://github.com/HKUDS/CLI-Anything) builds command lines for open-source desktop applications.
+- [apiglass-skill](https://github.com/superuserkalo/apiglass-skill) is our own experiment: the same idea as two text files, with nothing to install. For a single website it may be all you need. Its README compares both.
 
 apiglass differs in three ways: the spec is compiled without a model, one runtime covers websites and desktop programs, and agents reach it through a sandbox that never holds your login.
 
