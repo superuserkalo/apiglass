@@ -1,6 +1,6 @@
 {
   "name": "apiglass",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Turn websites and desktop software into typed APIs your agents can call, without handing over your logins.",
   "type": "module",
   "license": "MIT",

@@ -57,7 +57,8 @@ export async function add(source: string, options: AddOptions = {}): Promise<Add
     const name = await storedName(nameFrom(options.name, new URL(source).hostname));
     const existing = (await listApis()).includes(name) ? await loadSpec(name) : undefined;
     // Say so before somebody spends ten minutes on a recording that cannot be saved.
-    if (existing && !options.replace && !isSameSite(existing, siteSpec(source))) throw alreadyThere(name);
+    if (existing && isSameSite(existing, siteSpec(source))) await loadSecrets(name);
+    else if (existing && !options.replace) throw alreadyThere(name);
     const recording = await recordTraffic(name, { url: source, ...options });
     const result = compile(recording.exchanges, {
       name,
@@ -126,6 +127,11 @@ async function store(
   let added = operations(spec).length;
   let names = new Map<string, string>();
   const existing = (await listApis()).includes(name) ? await loadSpec(name) : undefined;
+  let saved = empty();
+  if (!existing || isSameSite(existing, spec)) {
+    // Read before anything is written. If it fails, everything stays as it was.
+    saved = await loadSecrets(name);
+  }
   if (existing && isSameSite(existing, spec)) {
     ({ spec, names, added } = mergeSpecs(existing, spec));
   } else if (existing && !replace) {
@@ -137,7 +143,7 @@ async function store(
   }
   const secrets = result.secrets ?? empty();
   const path = await saveSpec(name, spec);
-  await saveSecrets(name, mergeSecrets(await loadSecrets(name), secrets));
+  await saveSecrets(name, mergeSecrets(saved, secrets));
   const state = await loadState(name);
   const probes = Object.fromEntries(
     Object.entries(result.probes).map(([id, args]) => [names.get(id) ?? id, args]),

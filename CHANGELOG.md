@@ -4,7 +4,12 @@ This project uses [semantic versioning](https://semver.org). Before 1.0, minor v
 
 ## Unreleased
 
-- Treat names that differ only in capitalisation as the same API
+## 0.1.2
+
+- Security: names that differ only in capitalisation are one API. On macOS and Windows, adding "Shop" could overwrite "shop" and keep its permissions
+- Every command wants the exact name. `apiglass login Shop` could make the login of "shop" unreadable
+- `apiglass deny` reports a name that does not exist, instead of claiming success
+- `apiglass add` changes nothing if the saved login cannot be read, and `apiglass login` replaces such a login
 - Keep the demo shop running when it gets a request it does not understand
 
 ## 0.1.1

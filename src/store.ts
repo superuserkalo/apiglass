@@ -80,10 +80,11 @@ export async function storedName(name: string): Promise<string> {
   return (await listApis()).find((known) => known.toLowerCase() === name.toLowerCase()) ?? name;
 }
 
+/** Only under its exact name. macOS would also open "shop" as "Shop", but the login is bound to "shop". */
 export async function loadSpec(name: string): Promise<Spec> {
   const spec = await readJson<Spec>(join(apiDir(name), 'openapi.json'));
-  if (spec) return spec;
   const known = await listApis();
+  if (spec && known.includes(name)) return spec;
   throw new ApiglassError('unknown_operation', `There is no API called "${name}".`, {
     hint: known.length
       ? `Known APIs: ${known.join(', ')}.`

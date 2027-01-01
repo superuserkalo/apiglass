@@ -24,7 +24,7 @@ import {
   saveState,
 } from '../src/store.ts';
 import { ApiglassError, type Spec } from '../src/types.ts';
-import { empty, loadSecrets, saveSecrets } from '../src/vault.ts';
+import { empty, loadSecrets, renewSecrets, saveSecrets } from '../src/vault.ts';
 import { addShop, browseShop, exchange, isolate } from './helpers.ts';
 
 const home = isolate();
@@ -205,6 +205,35 @@ operations:
     await add(file, { replace: true });
     assert.deepEqual(await loadPolicy('tool'), { allow: [] });
     assert.deepEqual((await loadSecrets('tool')).values, {});
+  });
+
+  it('knows an API by one spelling only, because its login is bound to that spelling', async () => {
+    const file = join(home, 'spelled.yaml');
+    writeFileSync(file, recipe());
+    await add(file, { name: 'spelled' });
+    await assert.rejects(loadSpec('Spelled'), (e: ApiglassError) => /spelled/.test(e.hint!));
+    assert.ok(await loadSpec('spelled'));
+  });
+
+  it('changes nothing when the saved login cannot be read, and accepts a new one', async () => {
+    const file = join(home, 'visit.har');
+    const visit = (path: string) => {
+      const request = { method: 'GET', url: `https://b.example/api/${path}`, headers: [] };
+      const content = { mimeType: 'application/json', text: '{"rows":[{"id":1}]}' };
+      const response = { status: 200, headers: [], content };
+      writeFileSync(file, JSON.stringify({ log: { entries: [{ request, response }] } }));
+    };
+    visit('one');
+    await add(file, { name: 'visit' });
+    writeFileSync(join(home, 'vault', 'visit'), Buffer.alloc(60));
+    visit('two');
+    await assert.rejects(add(file, { name: 'visit' }), /cannot be decrypted/);
+    assert.deepEqual(Object.keys((await loadSpec('visit')).paths!), ['/api/one']);
+
+    await renewSecrets('visit', { ...empty(), headers: { 'https://b.example': { 'x-key': 'new' } } });
+    await add(file, { name: 'visit' });
+    assert.deepEqual(Object.keys((await loadSpec('visit')).paths!), ['/api/one', '/api/two']);
+    assert.equal((await loadSecrets('visit')).headers['https://b.example']!['x-key'], 'new');
   });
 
   it('refuses an extension it does not understand', () => {

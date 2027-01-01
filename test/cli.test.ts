@@ -51,6 +51,12 @@ describe('the command line', { concurrency: 4 }, () => {
     assert.equal((await cli(['constructor'])).code, 2);
   });
 
+  it('does not claim to withdraw a permission from an API that does not exist', async () => {
+    const { code, err } = await cli(['deny', 'Shop', '*']);
+    assert.equal(code, 2);
+    assert.match(err, /Known APIs: shop/);
+  });
+
   it('runs a script from stdin', async () => {
     const { out } = await cli(
       ['run', '-'],

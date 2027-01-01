@@ -24,7 +24,7 @@ import {
 import { ApiglassError, type Args, type ErrorKind, type Spec } from './types.ts';
 import { declarations } from './typescript.ts';
 import { inspectApp, type UiNode } from './ui.ts';
-import { keyLocation, loadSecrets, mergeSecrets, saveSecrets } from './vault.ts';
+import { keyLocation, loadSecrets, renewSecrets, saveSecrets } from './vault.ts';
 import { version } from './version.ts';
 
 const HELP = `apiglass ${version()}
@@ -416,7 +416,7 @@ const commands: Record<string, (argv: string[]) => Promise<unknown>> = {
     note('Sign in, open a page that shows your data, then close the window.');
     const recording = await recordTraffic(api, { url });
     const fresh = credentialsFrom(spec, recording);
-    await saveSecrets(api, mergeSecrets(await loadSecrets(api), fresh));
+    await renewSecrets(api, fresh);
     note(
       `Saved. ${plural(fresh.cookies.length, 'cookie')} and ${plural(Object.values(fresh.headers).flatMap(Object.keys).length, 'header')} encrypted.`,
     );
@@ -460,6 +460,7 @@ const commands: Record<string, (argv: string[]) => Promise<unknown>> = {
 
   async deny([api, ...ids]) {
     if (!api || !ids.length) throw usage('Use: apiglass deny <api> <operation...>');
+    await loadSpec(api);
     const policy = await loadPolicy(api);
     await savePolicy(api, {
       ...policy,

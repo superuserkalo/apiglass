@@ -76,6 +76,11 @@ export async function saveSecrets(name: string, secrets: Secrets): Promise<void>
   await writePrivate(vaultPath(name), Buffer.concat([iv, cipher.getAuthTag(), body]));
 }
 
+/** After signing in again. That is the way out of an unreadable login, so one is replaced, not merged. */
+export async function renewSecrets(name: string, fresh: Secrets): Promise<void> {
+  await saveSecrets(name, mergeSecrets(await loadSecrets(name).catch(empty), fresh));
+}
+
 /** Newer values win. Used when a login or a renewed session is captured. */
 export function mergeSecrets(old: Secrets, fresh: Secrets): Secrets {
   const cookies = new Map(old.cookies.map((c) => [`${c.domain}|${c.path}|${c.name}`, c]));
