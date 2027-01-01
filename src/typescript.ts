@@ -58,6 +58,9 @@ export function toType(schema: Schema | undefined, options: RenderOptions = {}, 
   return [...new Set(rendered)].join(' | ') + (schema.nullable === true ? ' | null' : '');
 }
 
+// A star next to a slash would end the comment this is printed in. `stores[].id` reads better anyway.
+const fieldPath = (pointer: string) => pointer.split('/').slice(1).join('.').replace(/\.\*/g, '[]');
+
 const indent = (text: string, by = '  ') => text.replace(/^(?=.)/gm, by);
 
 export function signature(ref: OperationRef, options: RenderOptions = {}): string {
@@ -68,7 +71,7 @@ export function signature(ref: OperationRef, options: RenderOptions = {}): strin
     .filter((t): t is string => !!t)
     .map(comment);
   for (const [name, from] of Object.entries(ext.sources ?? {})) {
-    notes.push(`${name}: seen in ${from.operationId}() at ${from.pointer}`);
+    notes.push(comment(`${name}: seen in ${from.operationId}() at ${fieldPath(from.pointer)}`));
   }
   if (effectOf(ref) === 'write') notes.push('Changes data. Needs approval from the user.');
   const args = names.length

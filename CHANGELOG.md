@@ -4,6 +4,10 @@ This project uses [semantic versioning](https://semver.org). Before 1.0, minor v
 
 ## Unreleased
 
+## 0.1.1
+
+- Fix `apiglass types`, which printed comments that TypeScript could not read
+
 ## 0.1.0
 
 First release.

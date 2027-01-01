@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { stripTypeScriptTypes } from 'node:module';
 import { after, before, describe, it } from 'node:test';
 import { type Shop, startShop } from '../examples/shop/server.ts';
 import { compile, isIdSegment } from '../src/compile.ts';
 import { operations } from '../src/operation.ts';
 
+import { declarations } from '../src/typescript.ts';
 import { browseShop, exchange, isolate } from './helpers.ts';
 
 isolate();
@@ -57,6 +59,14 @@ describe('compiling a recording', () => {
       operationId: 'getStores',
       pointer: '/stores/*/id',
     });
+  });
+
+  it('prints types that TypeScript can read', () => {
+    const text = declarations('shop', result.spec);
+    assert.match(text, /storeId: seen in getStores\(\) at stores\[\]\.id/);
+    // Throws on a syntax error, such as a comment that ends too early.
+    stripTypeScriptTypes(text);
+    assert.throws(() => stripTypeScriptTypes(text.replace('stores[].id', '/stores/*/id')));
   });
 
   it('separates reads from writes, including over GraphQL', () => {
